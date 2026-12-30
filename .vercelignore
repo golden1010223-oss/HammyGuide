@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+client/dist
+client/preview.html
+.env
+.env.*
+**/.env
+**/.env.*
+*.log
+**/*.gguf
+**/*.gguf.part
+**/.cache
+**/coverage
+**/playwright-report
+**/test-results
+

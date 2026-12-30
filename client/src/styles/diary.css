@@ -1,0 +1,80 @@
+.hab-page .day-mood{font-size:12px;display:inline-block;vertical-align:middle;background:#d9e9d0;color:#375b3c;padding:2px 7px;border-radius:12px;line-height:1.35}
+.day-mood[data-mood="1"]{background:#ffe4a7;color:#804518}.day-mood[data-mood="2"]{background:#dcd7ff;color:#433563}.day-mood[data-mood="3"]{background:#ffd6c8;color:#8c3826}
+.hab-page .hud-icon.music-key{font-size:21px;position:relative}.music-key i{position:absolute;font-style:normal;font-size:17px}
+.hab-page .hud-icon.diary-key{width:auto;white-space:nowrap;gap:4px;padding-inline:6px;font-size:13px}
+.diary-key b{background:#f4c18d;color:#603719;min-width:1.5em;border-radius:12px}
+.day-cover{position:fixed;inset:0;background:#23191170;z-index:650;display:grid;place-items:center;padding:12px;pointer-events:auto}
+.day-card,.fine-tools{color:var(--c-ink);background:var(--c-cream);box-shadow:0 20px 65px #33190136;border:1px solid var(--c-line);padding:20px;border-radius:24px;overflow:auto;overscroll-behavior:contain;line-height:1.5}
+.day-card{width:min(424px,96vw);max-height:calc(100dvh - 24px);animation:daily-in .25s ease-out}
+.day-card header,.day-card footer,.fine-tools header,.audio-line,.daily-buttons{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.day-card header,.fine-tools header{margin-bottom:10px}.day-card h2,.day-card h3{font-size:21px;margin:0}.day-card p{font-size:15px;margin:10px 0}
+.day-card .day-close,.fine-tools button{padding:5px 12px;color:inherit;border:1px solid var(--c-line);background:transparent;min-height:36px;border-radius:20px;font:inherit;cursor:pointer}
+.day-card .day-close{font-size:20px;line-height:1}.day-card footer,.audio-line{margin-top:14px}.audio-line input{min-width:0}
+.day-card input:not([type=checkbox],[type=range]),.day-card select{width:100%;min-height:46px;border:1px solid var(--c-line);background:transparent;color:inherit;border-radius:12px;padding:8px;margin:6px 0 10px;font:inherit;appearance:auto}
+.day-card input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+.day-card small,.fine-tools small{font-size:13px;display:block;opacity:.85}
+.day-card .day-task{color:inherit;background:#dc9a4212;border:1px solid var(--c-line);border-radius:17px;width:100%;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:7px;padding:10px;margin-bottom:9px;text-align:left;font:inherit;cursor:pointer}
+.day-task>span:first-child{font-size:22px;text-align:center}.day-task>b{font-size:14px}.day-task:disabled{opacity:.68;cursor:default}
+.day-card .day-task:enabled:hover,.day-tip{background:#efbe8438}.day-tip{padding:12px 16px;border-radius:15px;margin:12px 0}
+.daily-buttons>*{flex:1}.daily-buttons{margin:7px 0}
+.sand-box{position:relative;border-radius:28px;display:grid;place-items:center;border:8px solid #e8c195;height:clamp(146px,32dvh,210px);color:#633619;background:radial-gradient(#c99d628c .9px,transparent 1.4px) 0 0/9px 11px,radial-gradient(#f6dcaa 1.5px,transparent 2px) 0 0/13px 10px,#edd2a0;box-shadow:inset 2px 7px 18px #89532550;touch-action:none;user-select:none}
+.sand-box .sand-clump{position:absolute;transform:translate(-50%,-50%);border:0;width:46px;height:46px;background:none;cursor:grab;padding:8px}
+.sand-clump i{display:block;width:28px;height:22px;box-shadow:5px 4px 0 #815633,-3px 3px 0 #ad8655,7px 7px 4px #89532560;background:radial-gradient(#754329 1px,transparent 2px) 0 0/6px 7px,#9a683b;border-radius:70% 40% 60% 30%;pointer-events:none}.sand-clump:nth-child(even) i{rotate:42deg}
+.hab-page .fine-tools{position:fixed;z-index:140;right:16px;top:84px;max-height:calc(100dvh - 175px);width:min(316px,45vw);font-size:14px;padding:14px;pointer-events:auto}
+.fine-tools label{display:grid;grid-template-columns:48px minmax(58px,1fr) 55px;align-items:center;gap:7px;min-height:40px}.fine-tools output{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}.fine-tools input{width:100%;height:28px;accent-color:#bb7438;touch-action:none}
+.fine-tools small{margin:8px 0}.hab-page .bounds-warning{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:144;max-width:56vw;background:#fff0dd;color:#8e3923;padding:7px 14px;font-weight:bold;border-radius:14px;pointer-events:none;font-size:13px}
+.hab-page .hud-tools.edit-dock{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hab-page .hud-tools.edit-dock>.btn-primary{grid-column:auto / span 2}
+.hab-page .edit-dock .deck-control{grid-column:span 1}
+.hab-page .deck-control span{display:none}
+@media(max-height:540px) and (orientation:landscape){
+ .hab-page .fine-tools{top:58px;right:8px;max-height:calc(100dvh - 112px);width:min(300px,40vw);padding:10px 14px}
+ .fine-tools label{min-height:34px}.fine-tools header{margin:0}
+ .hab-page:has(.fine-tools) .edit-dock{visibility:hidden}
+ .hab-page .hud-tools.edit-dock{width:min(580px,84vw);grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px}
+ .hab-page .edit-dock .btn{padding:4px!important;min-height:33px!important;font-size:12px!important}
+ .hab-page .care-sheet,.hab-page .ham-sheet{max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain}
+ .day-card{padding:14px 18px}.day-card header{margin:0}.day-card .day-task{padding:6px;margin-bottom:5px}
+ .hab-page .bounds-warning{top:52px;font-size:12px;max-width:48vw}
+}
+@keyframes daily-in{from{opacity:.2;translate:0 7px}}
+@media(prefers-reduced-motion:reduce){.day-card{animation:none}}
+
+.hab-page .bounds-warning button{pointer-events:auto;margin-left:7px}
+.hab-page .icon-cluster .hud-icon.diary-key{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:62px;flex-direction:row;color:inherit}
+.hab-page .hud-tools.edit-dock .btn-primary{grid-column:auto/span 2!important}
+.hab-page .hud-tools.edit-dock .deck-control select{max-width:100%}
+.hab-page .hud-tools.edit-dock{width:min(650px,calc(100vw - 28px));grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-height:540px) and (orientation:landscape){
+ .hab-page.arranging .hud-tools.edit-dock{width:min(610px,92vw)!important;bottom:72px!important}
+ .hab-page.arranging .hab-cage-panel{top:54px!important;right:8px!important;bottom:70px!important;overflow:auto;max-height:calc(100dvh - 124px)}
+ .hab-page.arranging:has(.hab-cage-panel) .hud-tools.edit-dock{max-width:54vw;left:28%}
+ .hab-page .bounds-warning{top:48px;padding:3px 7px}
+ .hab-page .bounds-warning button{min-height:32px}
+ .hab-page .day-card{scrollbar-width:thin}
+}
+
+.day-meter{display:block;appearance:none;width:100%;height:8px;background:var(--c-line);border:0;border-radius:1rem;overflow:hidden;margin:0 0 14px;accent-color:var(--c-sage-700)}
+.day-meter::-webkit-progress-bar{background:var(--c-line)}
+.day-meter::-webkit-progress-value{background:#779764;border-radius:1rem;transition:width .32s ease-out}
+.day-card .day-task.achieved{background:#83ac751a;border-color:#77976466;opacity:1}
+.day-card .day-task.achieved>span:first-child{font-weight:bold;color:#759254}
+.day-task>span{min-width:0;overflow-wrap:anywhere}
+.dimension-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0;align-items:center}
+.dimension-fields label,.dimension-fields span{font-size:13px;font-weight:600;min-width:0;display:block}
+.hab-page .dimension-fields input{display:block;width:100%!important;min-width:0;box-sizing:border-box;min-height:37px;padding:4px 7px!important;color:inherit;background:var(--c-cream);border:1px solid var(--c-line);border-radius:11px;font:inherit;font-size:16px}
+.hab-page .adopt-wizard .cage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hab-page .adopt-wizard [data-guide=adopt-next]:disabled{opacity:.55;cursor:not-allowed}
+.hab-page.arranging .hab-cage-panel,.hab-page .meal-sheet,.hab-page .care-sheet{overflow:auto;max-height:calc(100dvh - 100px);overscroll-behavior:contain}
+.hab-page.arranging .hab-cage-panel{z-index:140}
+.hab-page .bedding-editor{overflow:auto}
+@media(max-height:510px){
+ .hab-page .meal-sheet,.hab-page .care-sheet{max-height:calc(100dvh - 20px)!important;top:50%!important;bottom:auto!important;translate:0 -50%}
+ .hab-page .adopt-wizard .wizard-actions{position:sticky;bottom:0;background:var(--c-cream);padding-block:4px;z-index:2}
+}
+@media(orientation:portrait) and (max-width:1024px){
+ .hab-page.adopting .game-hud{position:absolute!important;left:50%!important;top:auto!important;right:auto!important;bottom:12px!important;transform:translateX(-50%)!important;width:min(94vw,440px)!important;max-height:56dvh!important;display:flex;flex-direction:column}
+ .hab-page.adopting .game-hud .adopt-wizard{max-height:52dvh!important;overflow:auto!important;width:100%!important}
+ .hab-page .day-task{padding:10px 8px}
+ .hab-page .meal-sheet,.hab-page .care-sheet,.hab-page.arranging .hab-cage-panel{max-width:94vw!important;box-sizing:border-box}
+}

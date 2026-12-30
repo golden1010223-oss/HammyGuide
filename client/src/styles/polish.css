@@ -1,0 +1,174 @@
+/* Keep layout transforms separate from press feedback (motion/install.js). */
+html[data-motion] :is(.btn,.motion-button,.chip,.hud-icon,.icon-btn,.supply-tab,.lib-card,.tabbar a,.seg button,.theme-option,.quest-toggle,.pet-pill):active{transform:none}
+html[data-motion] :is(button,a.btn,.guide-row,.tabbar a,.chip,summary):enabled:active,
+html[data-motion] :is(a.btn,.guide-row,.tabbar a,summary):active{filter:brightness(.94)}
+html[data-motion] :is(button,a,summary):focus-visible{outline:3px solid var(--c-caramel);outline-offset:3px}
+html[data-motion=full]{--ios-sheet:340ms;--settle:cubic-bezier(.21,.92,.29,1.15)}
+html[data-motion=lite]{--ios-sheet:175ms}
+html[data-motion=full] :is(.btn,.chip,.hud-icon,.icon-btn,.supply-tab,.lib-card,.theme-option,.pet-pill,.guide-row,.motion-modes button,.care-sheet-grid button,.tabbar a){
+  transition:translate .29s var(--settle),transform .24s var(--ios-ease),box-shadow .24s ease,filter .13s,background-color .2s,border-color .2s,color .2s,opacity .2s;
+}
+html[data-motion=full] :is(.thumb img,.guide-row svg,.hud-icon svg,.icon-btn svg,.btn .icon,.tab-label){transition:scale .32s var(--settle),translate .3s var(--settle),rotate .32s var(--settle)}
+@media(hover:hover) and (pointer:fine){
+  html[data-motion=full] :is(.btn,.chip,.hud-icon,.icon-btn,.supply-tab,.lib-card,.care-sheet-grid button,.guide-row):not(:disabled):hover{translate:0 -2px;box-shadow:0 5px 12px #6039191c}
+  html[data-motion=full] :is(.btn,.chip,.hud-icon,.icon-btn,.supply-tab,.lib-card,.care-sheet-grid button,.guide-row):active:hover{translate:0 0;transition-duration:.09s}
+  html[data-motion=full] .lib-card:hover .thumb img{scale:1.04}
+  html[data-motion=full] :is(.hud-icon,.icon-btn,.btn):hover svg{rotate:-6deg;scale:1.105}
+  html[data-motion=full] .guide-row:hover svg{translate:4px 0}
+  html[data-motion=full] .tabbar a:hover .tab-label{translate:0 -1px}
+}
+html[data-motion=full] .page-enter-active{transition:opacity .24s ease .06s,translate .39s var(--ios-ease) .04s}
+html[data-motion=full] .page-enter-from{opacity:0;translate:0 10px;transform:none}
+html[data-motion=full] .page-leave-active{transition:opacity .145s ease;pointer-events:none}
+html[data-motion=full] .page-leave-to{transform:none;opacity:0}
+html[data-motion=full] :is(.ios-sheet-leave-active,.ios-pop-leave-active){transition-duration:.155s;pointer-events:none}
+html[data-motion=full] .ios-pop-enter-active{transform-origin:top right}
+html[data-motion=full] .ios-pop-enter-from{transform:translateY(-5px) scale(.94)}
+@keyframes settleIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+html[data-motion=full] :is(.ios-sheet-enter-active .care-sheet-grid>button,.ios-pop-enter-active .theme-switch,.guide-row,.supply-dock .lib-card){
+  animation:settleIn .32s var(--ios-ease) var(--wait,0s) backwards
+}
+:is(.care-sheet-grid,.chapter-list,.supply-dock .supply-grid)>:nth-child(2){--wait:32ms}
+:is(.care-sheet-grid,.chapter-list,.supply-dock .supply-grid)>:nth-child(3){--wait:64ms}
+:is(.care-sheet-grid,.chapter-list,.supply-dock .supply-grid)>:nth-child(4){--wait:96ms}
+:is(.care-sheet-grid,.chapter-list,.supply-dock .supply-grid)>:nth-child(n+5){--wait:128ms}
+@keyframes inkCheck{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+html[data-motion=full] .theme-check path{stroke-dasharray:22;animation:inkCheck .32s var(--ios-ease)}
+.theme-picker .theme-pop.theme-panel{max-height:calc(100dvh - 92px);overflow:auto;overscroll-behavior:contain}
+.motion-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--c-milk-100);border-radius:16px;padding:4px}
+.motion-modes button{background:none;border:0;padding:9px 0;border-radius:12px;color:var(--c-brown);font-weight:650;font-size:14px;cursor:pointer}
+.motion-modes button[aria-pressed=true]{background:var(--c-btn);color:var(--c-on-btn);box-shadow:0 2px 4px #40261022}
+
+
+/* Small stitched accents on the habitat controls and the pet's own card. */
+.mood-trim{color:#ec8b8e;font-size:.8em;display:inline-block;rotate:-10deg}
+html[data-motion=full] .pet-pill:hover .mood-trim{animation:heartBeat .55s ease}
+@keyframes heartBeat{0%,100%{scale:1}36%{scale:1.36}65%{scale:.94}}
+.hab-page .ham-sheet,.hab-page .care-sheet{max-height:calc(100dvh - 184px);overflow-y:auto;overscroll-behavior:contain}
+.hab-page :is(.ham-sheet,.care-sheet)>strong{display:inline-flex;align-items:center;gap:7px;font-size:18px}
+.hab-page :is(.ham-sheet,.care-sheet)>strong:before{
+  content:"";width:25px;height:23px;display:inline-block;rotate:-16deg;
+  background:radial-gradient(ellipse 7px 6px at 50% 71%,#de8c75 95%,transparent),radial-gradient(ellipse 3px 4px at 16% 42%,#e6a188 95%,transparent),radial-gradient(ellipse 3px 4px at 46% 21%,#de8c75 95%,transparent),radial-gradient(ellipse 3px 4px at 78% 33%,#e6a188 95%,transparent)
+}
+.mood-note{display:grid;gap:4px;background:var(--c-orange-100);border-radius:18px;padding:12px 14px;color:var(--c-brown);margin-block:12px;font-size:14px}
+.mood-note>b{font-size:16px}
+.inner-voice{border-top:1px dashed color-mix(in srgb,currentColor 24%, transparent);padding-top:8px;margin-top:5px;display:grid;gap:4px}
+.inner-voice small{font-size:12px;color:var(--c-muted)}
+.hab-page .ham-speech{border-radius:17px 17px 17px 5px;padding:8px 14px;line-height:1.4;box-shadow:0 5px 15px #46220a1c}
+html[data-motion=full] :is(.ham-speech,.inner-voice,.chat-log .bubble){animation:softNote .36s var(--settle)}
+@keyframes softNote{from{opacity:0;scale:.94}to{opacity:1;scale:1}}
+.hab-page .care-sheet-grid .btn{min-height:43px;border-radius:16px;box-shadow:inset 0 -2px #60391912}
+.chat .chat-log{min-height:88px}
+.chat .chip-row .chip{flex-shrink:0}
+.chat .bubble:not(.me){border-radius:20px 20px 20px 6px}
+.chat .bubble.me{border-radius:20px 20px 6px 20px}
+.chat .bubble p{margin:.35em 0}
+@media(max-width:700px){.guide-index.wrap{width:calc(100% - 32px)!important;margin-inline:auto}.reading.wrap{padding-inline:16px;width:100%}}
+@media(max-height:520px){.hab-page .ham-sheet,.hab-page .care-sheet{max-height:calc(100dvh - 100px);bottom:80px}}
+
+
+
+/* Keep the large 3D canvas on its own plane when restoring the room. */
+html[data-motion=full] .hab-page.page-enter-active{transition:opacity .17s ease-out}
+html[data-motion=full] .hab-page.page-enter-from{translate:none}
+html[data-motion=full] .hab-page.page-leave-active{transition:opacity .11s ease-in}
+
+/* Keep the placement targets still, including their images. */
+html[data-motion] .hab-page.arranging :is(.supply-dock,.edit-dock,.hab-cage-panel,button,.lib-card .thumb img){
+  animation:none!important;transition:none!important;translate:none!important;scale:none!important
+}
+html[data-motion] .hab-page.arranging :is(.supply-dock,.edit-dock) button{transform:none!important}
+.supply-dock .supply-tab[aria-selected=true]{background:var(--c-accent-soft,#f0d0ae);color:var(--c-ink)}
+.wheel-size-picker{display:grid;gap:10px;padding:4px 1px;min-height:0;overflow:auto}
+.wheel-heading{display:flex;align-items:center;gap:8px}
+.wheel-heading .thumb{width:60px;height:58px;display:grid;place-items:center}
+.wheel-heading img{width:100%;height:58px;object-fit:contain}
+.wheel-size-picker button{background:var(--c-cream);border:1px solid var(--c-line);border-radius:13px;color:var(--c-ink);font-weight:700;padding:5px;min-height:44px;cursor:pointer}
+.wheel-heading button{margin-left:auto;padding-inline:10px}
+.wheel-sizes{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}
+.wheel-sizes button{font-size:16px}
+.wheel-sizes small{font-size:12px}
+.wheel-sizes button[aria-pressed=true]{background:#77442e;color:#fff;border-color:#77442e}
+.wheel-size-picker p{font-size:13px;margin:0}
+.wheel-size-picker p.undersized{color:var(--c-avoid)}
+
+body:has(.hab-page.arranging) .float-hammy{display:none}
+.hab-page .wheel-size-picker{align-content:start;gap:12px}
+.hab-page .wheel-sizes button{min-height:48px}
+.hab-page .wheel-sizes button[aria-pressed=true]{background:#efc399;border-color:#d6955b;color:#3e281e}
+@media(min-width:800px) and (min-height:650px){
+  .hab-page.arranging .hab-dock.supply-dock .supply-tabs{flex-wrap:wrap;overflow:visible}
+  .hab-page .wheel-heading .thumb,.hab-page .wheel-heading img{width:90px;height:90px}
+}
+
+.bedding-editor{display:grid;align-content:start;gap:9px;overflow:auto;min-height:0;overscroll-behavior:contain;padding:3px 4px}
+.bed-heading,.wood-ratio,.bed-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+.bed-heading input,.bed-actions button{font:inherit;font-weight:650;color:var(--c-ink);background:var(--c-cream);border:1px solid var(--c-line);border-radius:12px;min-height:40px;cursor:pointer;padding:4px 7px}
+.bed-heading input{width:70px}
+.wood-ratio input{flex:1;min-width:40px;accent-color:var(--c-caramel);height:30px}
+.bed-actions button{flex:1;min-height:44px;padding-inline:2px}
+.bed-actions button[aria-pressed=true]{background:#f5d2a7;color:#492f1c;border-color:#cc9767}
+.bed-cut{display:flex;flex-direction:column-reverse;height:102px;border-radius:14px;overflow:hidden;color:#432c20;text-align:center;font-size:13px;font-weight:700}
+.bed-cut span{display:grid;place-content:center;min-height:23px;flex-basis:0}
+.bed-cut .wood{background:repeating-linear-gradient(164deg,#e3b681 0 4px,#edc699 4px 9px)}
+.bed-cut .pellet{background:radial-gradient(ellipse at center,#c4b4a5 38%,transparent 43%) 0 0/11px 9px,#dccdc0}
+.bed-cut .fluff{background:repeating-linear-gradient(35deg,#f8f3ec 0 6px,#fffdfa 6px 13px)}
+.bed-cut .pastel{background:repeating-linear-gradient(45deg,#f9e3d6 0 7px,#e4eee4 7px 14px,#f2e6f4 14px 22px)}
+@media(max-width:799px){.bedding-editor{gap:4px}.bed-cut{height:78px}}
+
+.hab-page .bedding-editor .bed-heading label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hab-page .bedding-editor .bed-heading input[type=number]{width:72px;min-width:0;min-height:38px;height:38px;padding:4px 8px}
+.hab-page .bedding-editor .wood-ratio input{width:0;flex:1}
+.hab-page .bedding-editor{gap:6px}
+
+.hab-page .supply-head .compact-save{display:none}
+@media(max-width:900px) and (max-height:650px){
+  .hab-page.arranging:has(.supply-dock.open) .edit-dock{visibility:hidden;pointer-events:none}
+  .hab-page .supply-head .compact-save{display:inline-flex;margin-left:auto;margin-right:6px;padding-inline:12px;min-height:40px}
+  .hab-page .supply-head strong{font-size:15px}
+  .hab-page.arranging .supply-dock .supply-tabs{scrollbar-width:thin;scroll-padding-inline:4px}
+  .hab-page.arranging .supply-dock .supply-tabs::-webkit-scrollbar{display:block;height:3px}
+  .hab-page.arranging .supply-dock .supply-tabs::-webkit-scrollbar-thumb{background:#c79d72;border-radius:4px}
+}
+@media(max-width:900px) and (max-height:510px){
+  .hab-page.arranging .hab-dock.supply-dock{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}
+}
+
+html[data-festive=on] .site-header::after{display:none}
+.site-header:has(.lights)+.tabbar~.crumbs{padding-top:34px}
+body:has(.site-header .lights) .page-stage:not(.crumbs + .page-stage){padding-top:28px}
+html[data-motion] .page-stage .page-leave-active{transition:none;pointer-events:none;opacity:0}
+html[data-motion] .page-stage .page-enter-active{transition:opacity .16s ease-out;transform:none;translate:none}
+html[data-motion] .page-stage .page-enter-from{opacity:.32;transform:none;translate:none}
+html[data-motion=reduced] .page-stage .page-enter-active{transition:none}
+.hab-page .pet-copy .room-reading{display:flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.room-reading span{font-size:12px;font-weight:700}
+.hab-page .deck-control{display:flex;align-items:center;gap:5px;color:inherit;font-size:13px;font-weight:700;white-space:nowrap;min-width:0}
+.deck-control select,.meal-sheet select{font:inherit;color:var(--c-ink);background:var(--c-cream);padding:5px 7px;border:1px solid var(--c-line);border-radius:12px;min-width:0;min-height:38px}
+.deck-control select{max-width:155px;width:100%}
+.hab-page .food-pick.meal-sheet{position:fixed;inset:50% auto auto 50%;translate:-50% -50%;transform:none;z-index:155;width:min(370px,calc(100vw - 24px));display:grid;max-height:calc(100dvh - 32px);overflow:auto;gap:12px;padding:18px;background:var(--c-cream);color:var(--c-ink);border:1px solid var(--c-line);box-shadow:0 15px 52px #41241036}
+.meal-head,.meal-list,.meal-sheet .hab-actions{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.meal-list{justify-content:flex-start;font-size:13px}
+.meal-list button{padding:6px;border-radius:12px;border:0;cursor:pointer;background:var(--c-accent-soft);color:inherit}
+.meal-sheet p{font-size:14px;margin:0}
+.meal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.meal-grid button.chip{padding:5px 1px;min-height:40px;text-align:center;justify-content:center;font-size:14px}
+.meal-grid button.chip[aria-pressed=true]{background:#efc399;color:#452814}
+.hab-page .guide-actions{display:flex;gap:5px;flex-wrap:wrap}
+.hab-page .guide-actions .btn{padding-inline:10px}
+@media(max-width:900px){
+  .hab-page .edit-dock .deck-control{grid-column:span 1;justify-content:center}
+  .deck-control span{display:none}
+  .hab-page .edit-dock .deck-control select{padding-inline:4px;height:36px;min-height:36px;font-size:12px;max-width:100%}
+  .hab-page .pet-copy .room-reading span{font-size:11px}
+}
+@media(max-width:375px){.hab-page .pet-copy .room-reading em{display:none}.hab-page .guide-actions .btn{font-size:13px;padding-inline:7px}}
+
+html .hab-page .deck-control select,html .hab-page .meal-sheet select{appearance:auto!important;background-image:none!important}
+.hab-page .hud-tools.edit-dock>.btn-primary{grid-column:1/-1}
+@media(max-width:650px){
+  .site-header .member-btn .member-name{display:none}
+  .site-header .member-btn{padding-inline:4px}
+}
+
+.hab-page .hud-tools.edit-dock>.meal-edit + .btn-primary{grid-column:span 2}

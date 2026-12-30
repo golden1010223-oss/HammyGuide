@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="HammyGuide 新手倉鼠照護與空間規劃。飼養指南、飲食百科、健康初步評估與 3D 鼠窩養成。資料附來源，不能取代獸醫。" />
+    <meta name="theme-color" content="#FFF8ED" />
+    <title>HammyGuide｜小小的生命，值得大大的用心。</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/fonts/faces.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        var saved = JSON.parse(localStorage.getItem('hammyguide.settings.v1') || '{}')
+        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+        var mode = saved.motion && saved.motion !== 'auto' ? saved.motion : (reduce ? 'reduced' : 'full')
+        document.documentElement.dataset.motion = mode
+        document.documentElement.dataset.hammy = saved.hammy === false ? 'off' : 'on'
+        var color = saved.color
+        if (color !== 'cream' && color !== 'sage' && color !== 'pink' && color !== 'night') {
+          color = saved.theme === 'night' ? 'night' : saved.theme === 'mint' ? 'sage' : saved.theme === 'pink' ? 'pink' : 'cream'
+        }
+        var follow = typeof saved.followSystem === 'boolean' ? saved.followSystem : color === 'cream'
+        if (follow) color = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'cream'
+        document.documentElement.dataset.theme = color
+        document.documentElement.dataset.festive = saved.festive === false ? 'off' : 'on'
+        document.documentElement.dataset.snow = saved.snow === false ? 'off' : 'on'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

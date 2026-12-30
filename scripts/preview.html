@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HammyGuide · 倉鼠動作預覽 v11</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f6ed;color:#372b23;font:16px/1.5 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:auto;padding:0 24px 60px}
+header,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:23px 2px;font-size:14px;color:#706350}header strong{font:bold 25px Georgia;color:#773e28}a{color:#824329;text-underline-offset:4px}
+article{background:#fffcf6;border:1px solid #eadfce;border-radius:26px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);box-shadow:0 13px 32px #54351508}
+#stage{position:relative;background:radial-gradient(ellipse at 55% 36%,#fffdf5,#f0dfc9);min-height:440px}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+#stage .row{position:absolute;bottom:17px;left:18px;gap:5px}#coat{position:absolute;left:23px;top:19px;font-weight:bold;pointer-events:none}
+section{padding:30px;display:grid;gap:16px;align-content:center}
+h1,h2,p{margin:0}h1,h2{font-size:23px}p,small,label{font-size:14px;color:#74624e}
+label{font-weight:700;display:block;margin-bottom:7px}
+button,select{font:inherit;font-size:15px;font-weight:600;min-height:42px;background:#fffaf1;border:1px solid #dcccb8;color:#523b2c;cursor:pointer;border-radius:14px;padding:6px 12px;transition:transform .19s ease,background .2s}
+button:not([aria-pressed=true]):hover{background:#f4e7d1;transform:translateY(-2px)}button:active{transform:scale(.94)}[aria-pressed=true],#play{background:#83472f;color:white;border-color:#83472f}
+select{width:100%;min-width:0}section div{min-width:0}#actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#actions button{padding-inline:3px}
+#stage button{font-size:14px;min-height:36px}input{min-width:0;flex:1;accent-color:#88462c}output{font-variant-numeric:tabular-nums;font-size:14px}
+.line{margin:36px auto 16px}
+#items{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+figure{margin:0;padding:7px 7px 12px;border-radius:19px;text-align:center;background:#fffcf6;border:1px solid #eadfce;font-size:14px;font-weight:650}
+img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:14px;background:radial-gradient(ellipse at 50% 86%,#ebd7bf,#fff8ee 66%);margin-bottom:7px}
+@media(max-width:780px){article{grid-template-columns:100%}main{padding-inline:12px}section{padding:18px;gap:11px}#stage{min-height:0;height:clamp(280px,77vw,420px)}#items{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}header{padding:14px 3px}h1,h2{font-size:20px}#stage .row{bottom:9px;left:12px}#coat{left:14px;top:12px;font-size:14px}}
+@media(max-width:370px){#stage .row{inset-inline:6px;gap:4px}#stage button{flex:1;padding-inline:3px}section{padding:12px}header strong{font-size:21px}header a{font-size:13px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:hover,button:active{transform:none}}
+section .row input[type=range]{min-width:36px;width:0;flex:1}
+section .row button,section .row output{flex:none}
+@media(max-width:440px){section .row{gap:6px}section .row button{padding-inline:10px}}
+</style>
+<main><header><strong>HammyGuide</strong><a href="#library">看用品圖鑑 ↓</a></header>
+<article><div id="stage"><canvas></canvas><span id="coat"></span><div class="row" id="views"><button>正面</button><button>斜側</button><button>側面</button><button>俯視</button></div></div>
+<section><div><h1>倉鼠動作預覽</h1><p>拖曳轉動視角，雙指或滾輪縮放。切換月齡可比較遊戲中的體型。</p></div>
+<div><label for="type">品種與花色</label><select id="type"></select></div>
+<div style="display:grid;grid-template-columns:2fr 3fr;gap:8px"><div><label for="age">模擬月齡</label><select id="age"><option value="baby">1 個月</option><option value="juvenile">2 個月</option><option value="adult" selected>3 個月以上</option></select></div>
+<div><label for="house">對照躲避屋</label><select id="house" disabled><option value="">不放屋子</option></select></div></div>
+<div><label>動作</label><div id="actions"><button>揉鼻子</button><button>洗臉</button><button>鑽出來</button><button>吃瓜子</button><button>聞聞</button><button>休息</button><button disabled>跑滾輪</button><button>走路</button></div></div>
+<div id="wheelChoice" hidden><label for="diameter">跑輪直徑</label><select id="diameter"><option value="17">17 cm</option><option value="21">21 cm</option><option value="24" selected>24 cm</option><option value="27">27 cm</option></select></div>
+<div class="row"><button id="play">暫停</button><button id="slow" aria-pressed="false">慢放</button><input aria-label="動作時間軸" type="range" min="0" max="240" value="0"><output>0.0 秒</output></div>
+<p>按「慢放」以四分之一速度播放，或暫停後拖曳時間軸。</p></section></article>
+<div class="line" id="library"><h2>用品圖鑑</h2><small id="count">準備模型中…</small></div><div id="items"></div>
+</main><script>/*bundle*/</script></html>

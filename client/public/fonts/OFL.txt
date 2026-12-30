@@ -1,0 +1,7 @@
+Huninn files in this folder are jf open huninn (jf open 粉圓) by justfont,
+based on Kosugi Maru (Motoya) and Varela Round (Joe Prince, Avraham Cornfeld).
+Nunito is by Vernon Adams.
+Both families are licensed under the SIL Open Font License 1.1.
+The woff2 files are the unicode-range subsets published for web use.
+Full license: https://openfontlicense.org
+Upstream: https://github.com/justfont/open-huninn-font

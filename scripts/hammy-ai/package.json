@@ -1,0 +1,1 @@
+{"name":"hammy-local-ai","private":true,"type":"module","scripts":{"start":"node serve.mjs"},"dependencies":{"node-llama-cpp":"3.22.4"}}

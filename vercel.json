@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "MONGOMS_DISABLE_POSTINSTALL=1 NPM_CONFIG_PRODUCTION=false npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "client/dist",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60,
+      "includeFiles": "{server/seed/**,shared/**}",
+      "excludeFiles": "{server/tests/**,**/*.test.js}"
+    },
+    "api/[...path].js": {
+      "maxDuration": 60,
+      "includeFiles": "{server/seed/**,shared/**}",
+      "excludeFiles": "{server/tests/**,**/*.test.js}"
+    }
+  }
+}

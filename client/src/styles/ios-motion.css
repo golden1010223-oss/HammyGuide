@@ -1,0 +1,427 @@
+:root {
+  --ios-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ios-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ios-spring: var(--ios-pop);
+  --ios-fast: 180ms;
+  --ios-sheet: 280ms;
+}
+
+.care-spark { position: absolute; z-index: 2; }
+.care-action { overflow: visible; }
+.btn,
+.chip,
+.hud-icon,
+.icon-btn,
+.supply-tab,
+.lib-card,
+.tabbar a,
+.seg button,
+.theme-option,
+.quest-toggle { position: relative; }
+
+button,
+a,
+.btn,
+.chip,
+.hud-icon,
+.icon-btn,
+.supply-tab,
+.lib-card,
+.tabbar a,
+.seg button,
+.theme-option,
+.quest-toggle,
+.pet-pill,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+  pointer-events: auto;
+}
+
+.btn,
+.chip,
+.hud-icon,
+.icon-btn,
+.supply-tab,
+.lib-card,
+.tabbar a,
+.seg button,
+.theme-option,
+.quest-toggle,
+.pet-pill {
+  transition:
+    transform 150ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 150ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.btn:active,
+.chip:active,
+.hud-icon:active,
+.icon-btn:active,
+.supply-tab:active,
+.lib-card:active,
+.tabbar a:active,
+.seg button:active,
+.theme-option:active,
+.quest-toggle:active,
+.pet-pill:active {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.pet-pill,
+.icon-cluster,
+.quest-card,
+.hab-page .adopt,
+.pet-pop,
+.play-dock,
+.hab-page .hud-tools,
+.care-sheet,
+.ham-sheet,
+.guide-card,
+.supply-dock,
+.hab-cage-panel,
+.food-pick,
+.theme-pop,
+.chat,
+.account-panel,
+.guide-drawer,
+.login-sheet,
+.ham-status,
+.ham-speech {
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+.ios-pop-enter-active,
+.ios-pop-leave-active,
+.ios-sheet-enter-active,
+.ios-sheet-leave-active,
+.ios-modal-enter-active,
+.ios-modal-leave-active,
+.ios-drawer-enter-active,
+.ios-drawer-leave-active {
+  transition:
+    transform var(--ios-sheet) var(--ios-ease),
+    opacity var(--ios-sheet) var(--ios-ease);
+}
+
+.ios-pop-enter-from,
+.ios-pop-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0) scale(0.98);
+}
+
+.ios-sheet-enter-from,
+.ios-sheet-leave-to {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+.ios-sheet-enter-from.drawer-back,
+.ios-sheet-leave-to.drawer-back {
+  transform: none;
+}
+
+.ios-sheet-enter-from.care-sheet,
+.ios-sheet-leave-to.care-sheet,
+.ios-sheet-enter-from.ham-sheet,
+.ios-sheet-leave-to.ham-sheet {
+  transform: translate3d(-50%, 16px, 0);
+}
+
+.ios-modal-enter-active,
+.ios-modal-leave-active,
+.ios-modal-enter-active .login-scrim,
+.ios-modal-leave-active .login-scrim {
+  transition: opacity var(--ios-sheet) var(--ios-ease);
+}
+
+.ios-modal-enter-from,
+.ios-modal-leave-to,
+.ios-modal-enter-from .login-scrim,
+.ios-modal-leave-to .login-scrim,
+.ios-drawer-enter-from,
+.ios-drawer-leave-to {
+  opacity: 0;
+}
+
+.ios-modal-enter-from .account-panel,
+.ios-modal-leave-to .account-panel,
+.ios-modal-enter-from .admin-panel,
+.ios-modal-leave-to .admin-panel,
+.ios-modal-enter-from .login-sheet,
+.ios-modal-leave-to .login-sheet {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.98);
+}
+
+.ios-modal-enter-active .account-panel,
+.ios-modal-leave-active .account-panel,
+.ios-modal-enter-active .admin-panel,
+.ios-modal-leave-active .admin-panel,
+.ios-modal-enter-active .login-sheet,
+.ios-modal-leave-active .login-sheet {
+  transition: transform var(--ios-sheet) var(--ios-ease), opacity var(--ios-sheet) var(--ios-ease);
+}
+
+.ios-drawer-enter-from.guide-drawer,
+.ios-drawer-leave-to.guide-drawer,
+.ios-drawer-enter-from.drawer,
+.ios-drawer-leave-to.drawer {
+  transform: translate3d(20px, 0, 0);
+  opacity: 0;
+}
+
+@media (max-width: 799px) {
+  .ios-drawer-enter-from.drawer,
+  .ios-drawer-leave-to.drawer {
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+.page-stage { position: relative; }
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 200ms var(--ios-ease), transform 200ms var(--ios-ease);
+}
+.page-leave-active {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+}
+.page-enter-from { opacity: 0; transform: translate3d(0, 8px, 0); }
+.page-leave-to { opacity: 0; transform: translate3d(0, 4px, 0); }
+
+.food-grid > *,
+.supply-grid .lib-card,
+.clinic-list > *,
+.card-grid > * {
+  animation: ios-rise 240ms var(--ios-ease) both;
+}
+
+@keyframes ios-rise {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.care-spark {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: #f2b7c4;
+  animation: care-spark 280ms var(--ios-ease) forwards;
+}
+@keyframes care-spark {
+  from { opacity: 0.9; transform: translate3d(-50%, -50%, 0) scale(0.6); }
+  to { opacity: 0; transform: translate3d(-50%, -120%, 0) scale(1); }
+}
+
+.tabbar a.is-on .icon { animation: tab-bounce 220ms var(--ios-pop); }
+@keyframes tab-bounce {
+  0% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+
+.seg { position: relative; }
+.seg button,
+.chip,
+.hud-icon,
+.theme-option,
+.bg-dot,
+.tabbar a {
+  touch-action: manipulation;
+}
+
+.chip[aria-pressed='true'],
+.seg button[aria-pressed='true'],
+.theme-option[aria-checked='true'],
+.tabbar a.is-on,
+.bg-dot[aria-pressed='true'] {
+  transition-property: transform, opacity;
+}
+
+html[data-motion='reduced'] .btn:active,
+html[data-motion='reduced'] .chip:active,
+html[data-motion='reduced'] .hud-icon:active,
+html[data-motion='reduced'] .icon-btn:active,
+html[data-motion='reduced'] .supply-tab:active,
+html[data-motion='reduced'] .lib-card:active,
+html[data-motion='reduced'] .tabbar a:active,
+html[data-motion='reduced'] .seg button:active,
+html[data-motion='reduced'] .theme-option:active,
+html[data-motion='reduced'] .quest-toggle:active,
+html[data-motion='reduced'] .pet-pill:active,
+html[data-motion='reduced'] .food-grid > *,
+html[data-motion='reduced'] .supply-grid .lib-card,
+html[data-motion='reduced'] .tabbar a.is-on .icon {
+  animation: none;
+  transform: none;
+}
+html[data-motion='reduced'] .ios-pop-enter-active,
+html[data-motion='reduced'] .ios-pop-leave-active,
+html[data-motion='reduced'] .ios-sheet-enter-active,
+html[data-motion='reduced'] .ios-sheet-leave-active,
+html[data-motion='reduced'] .ios-modal-enter-active,
+html[data-motion='reduced'] .ios-modal-leave-active,
+html[data-motion='reduced'] .ios-drawer-enter-active,
+html[data-motion='reduced'] .ios-drawer-leave-active,
+html[data-motion='reduced'] .page-enter-active,
+html[data-motion='reduced'] .page-leave-active {
+  transition: opacity 120ms linear;
+}
+html[data-motion='reduced'] .ios-pop-enter-from,
+html[data-motion='reduced'] .ios-pop-leave-to,
+html[data-motion='reduced'] .ios-sheet-enter-from,
+html[data-motion='reduced'] .ios-sheet-leave-to,
+html[data-motion='reduced'] .ios-sheet-enter-from.care-sheet,
+html[data-motion='reduced'] .ios-sheet-leave-to.care-sheet,
+html[data-motion='reduced'] .ios-sheet-enter-from.ham-sheet,
+html[data-motion='reduced'] .ios-sheet-leave-to.ham-sheet,
+html[data-motion='reduced'] .ios-modal-enter-from .account-panel,
+html[data-motion='reduced'] .ios-modal-leave-to .account-panel,
+html[data-motion='reduced'] .ios-modal-enter-from .admin-panel,
+html[data-motion='reduced'] .ios-modal-leave-to .admin-panel,
+html[data-motion='reduced'] .ios-modal-enter-from .login-sheet,
+html[data-motion='reduced'] .ios-modal-leave-to .login-sheet,
+html[data-motion='reduced'] .page-enter-from,
+html[data-motion='reduced'] .page-leave-to {
+  transform: none;
+}
+html[data-motion='reduced'] .ios-sheet-enter-from.care-sheet,
+html[data-motion='reduced'] .ios-sheet-leave-to.care-sheet,
+html[data-motion='reduced'] .ios-sheet-enter-from.ham-sheet,
+html[data-motion='reduced'] .ios-sheet-leave-to.ham-sheet {
+  transform: translate3d(-50%, 0, 0);
+}
+
+.quest-card.collapsed {
+  width: max-content;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  max-height: none;
+  overflow: visible;
+}
+
+.quest-toggle {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+
+.quest-toggle .kicker { margin: 0; }
+.quest-toggle strong {
+  font-family: var(--font-round);
+  font-size: 15px;
+}
+.quest-body { display: grid; gap: 8px; }
+
+.glide-track { position: relative; }
+.glide-track.supply-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.glide-track.seg { display: flex; flex-wrap: wrap; }
+.glide-track.theme-colors { display: grid; gap: 4px; }
+.glide-pill,
+.tab-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+.tab-pill { top: 50%; }
+.glide-pill { background: #f0d3b0; }
+.glide-track > :not(.glide-pill) { position: relative; z-index: 1; }
+.glide-track .supply-tab[aria-selected='true'],
+.glide-track .seg button[aria-pressed='true'],
+.glide-track .theme-option[aria-checked='true'] {
+  background: transparent;
+  border-color: transparent;
+}
+html[data-theme='night'] .glide-pill { background: #6a4a32; }
+
+.trust-meter { transition: opacity 220ms var(--ios-ease); }
+.growth-ring { transition: opacity 220ms var(--ios-ease); }
+
+.ham-speech,
+.ham-status {
+  animation: speech-pop 240ms var(--ios-ease) both;
+}
+@keyframes speech-pop {
+  from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.flip,
+.clinic-card,
+.panel.lift,
+.lib-card {
+  transition: transform 220ms var(--ios-ease), opacity 220ms var(--ios-ease);
+}
+.flip:hover,
+.clinic-card:hover,
+.panel.lift:hover,
+.lib-card:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .pet-pill,
+  .icon-cluster,
+  .quest-card,
+  .hab-page .adopt,
+  .pet-pop,
+  .play-dock,
+  .hab-page .hud-tools,
+  .care-sheet,
+  .ham-sheet,
+  .guide-card,
+  .supply-dock,
+  .hab-cage-panel,
+  .food-pick,
+  .theme-pop,
+  .chat,
+  .account-panel,
+  .guide-drawer,
+  .login-sheet,
+  .ham-status,
+  .ham-speech {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']):not([data-motion='lite']) .btn:active,
+  html:not([data-motion='full']):not([data-motion='lite']) .chip:active,
+  html:not([data-motion='full']):not([data-motion='lite']) .food-grid > *,
+  html:not([data-motion='full']):not([data-motion='lite']) .ham-speech,
+  html:not([data-motion='full']):not([data-motion='lite']) .ham-status,
+  html:not([data-motion='full']):not([data-motion='lite']) .tabbar a.is-on .icon {
+    animation: none;
+    transform: none;
+  }
+  html:not([data-motion='full']):not([data-motion='lite']) .ios-sheet-enter-active,
+  html:not([data-motion='full']):not([data-motion='lite']) .ios-pop-enter-active,
+  html:not([data-motion='full']):not([data-motion='lite']) .page-enter-active {
+    transition: opacity 120ms linear;
+  }
+}

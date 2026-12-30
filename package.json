@@ -1,0 +1,27 @@
+{
+  "name": "hammyguide",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "HammyGuide｜新手倉鼠照護與空間規劃平台",
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client && node scripts/build-preview.mjs client/dist/actions.html",
+    "start": "npm run start -w server",
+    "seed": "npm run seed -w server",
+    "test": "node --test client/tests/malt.test.mjs && npm test -w shared && npm test -w server",
+    "photos": "node scripts/process-photos.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "sharp": "^0.34.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

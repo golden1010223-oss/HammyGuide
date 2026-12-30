@@ -1,0 +1,23 @@
+# Render Blueprint：單一 Web Service。Express 提供 API，並托管 Vue 的 client/dist。
+# 建置時要裝到 devDependencies（Vite），但不要在建置機下載 MongoMemoryServer 的資料庫執行檔。
+services:
+  - type: web
+    name: hammyguide
+    runtime: node
+    plan: free
+    buildCommand: MONGOMS_DISABLE_POSTINSTALL=1 NPM_CONFIG_PRODUCTION=false npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_PROVIDER
+        sync: false
+      - key: MONGOMS_DISABLE_POSTINSTALL
+        value: "1"
