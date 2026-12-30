@@ -323,6 +323,7 @@ export const useAccount = defineStore('account', () => {
         method: 'PUT',
         headers: { Authorization: `Bearer ${session.value.token}` },
         body: {...sent,newAdoption},
+        keepalive: new Blob([JSON.stringify({...sent,newAdoption})]).size < 60000,
       })
       if(owner===session.value?.token && sent===pet.value && result.data?.care?.seed!==sent.care?.seed)savePet(result.data)
     return 'cloud'

@@ -947,7 +947,8 @@ function refreshWater() {
 
 const daily=useDaily({studio,nature,trust,ready,previewing,arrangeMode,trigger(key){
   if(key==='event'||key==='sand')bumpCare(4)
-  queuePetSave()
+  // Save at the end of this interaction, after bowl and care watchers have run.
+  nextTick(saveNow)
 }})
 const {life,feeling,mood,message,sound,volume,sheet,scene,tasks}=daily
 const finished=computed(()=>tasks.value.filter(t=>t.done).length)
@@ -1375,7 +1376,9 @@ watch([name, speciesSlug, choiceId, cage, items, ageMonths, carePoints, trust, t
   queuePetSave()
 }, { deep: true })
 
+function flushChanges(){if(inRoom&&petTimer)saveNow()}
 onMounted(async () => {
+  window.addEventListener('pagehide',flushChanges)
   degreeTimer=window.setInterval(drift,18000)
   checkPortrait()
   window.addEventListener('resize', checkPortrait)
@@ -1415,6 +1418,7 @@ onActivated(()=>{
   nextTick(measureGuide)
 })
 onUnmounted(() => {
+  window.removeEventListener('pagehide',flushChanges)
   window.clearInterval(degreeTimer)
   window.removeEventListener('resize', checkPortrait)
   window.removeEventListener('resize', measureGuide)
