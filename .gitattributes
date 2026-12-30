@@ -1,0 +1,10 @@
+# Stable Vite content hashes on Windows, macOS and Linux.
+* text=auto eol=lf
+*.glb binary
+*.hdr binary
+*.mp3 binary
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.avif binary
+*.webp binary
