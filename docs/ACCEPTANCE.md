@@ -2,7 +2,7 @@
 
 2026-12-30（台灣時間） · [正式網站](https://hammyguide-gggg-726a.vercel.app/) · [原始碼](https://github.com/golden1010223-oss/HammyGuide) · [用品圖鑑](https://hammyguide-gggg-726a.vercel.app/actions.html#library) · [模型與月齡](https://hammyguide-gggg-726a.vercel.app/actions.html#growth)
 
-本次在原專案修正並部署。操作紀錄涵蓋修訂過程與上線後複測，最終資源與資料庫檢查使用入口 index-DE7jIg6w.js。數據為單次實測，不代表所有裝置和網路。
+本次在原專案修正並部署。操作紀錄涵蓋修訂過程與上線後複測，最終資源與資料庫檢查使用入口 index-B2bB5pjT.js。數據為單次實測，不代表所有裝置和網路。
 
 ## 課程要求與證據
 
@@ -14,7 +14,7 @@
 | 4. GSAP ScrollTrigger | [註冊](../client/src/main.js)、[關於相簿](../client/src/views/AboutView.vue) | 完整動態模式下捲動實測。從 103.64 到 391.82 px，三張相片 yPercent 從 −2.2439、−1.1219、+1.6829 變成 +1.6904、+0.8452、−1.2678。scrub 連動照片在框內的相對位移。減少動態時依設定停用。 |
 | 5. Three.js | [場景](../client/src/features/habitat/HabitatStudio.vue)、[倉鼠](../client/src/features/habitat/malt.js)、[動作](../client/src/features/habitat/movement.js)、[用品](../shared/habitat/supplies.js) | 正式站可操作 3D 鼠窩、選籠、放用品及配餐。動作預覽切換一個月老公公鼠與吃瓜子，圖鑑 36/36 張圖片完成。未逐幀檢查所有組合。 |
 | 6. 正式站 | [驗收腳本](../scripts/acceptance.mjs)、[路由](../client/src/router/index.js) | 12 個前端路徑與 1 個預覽入口、9 個讀取 API、68 個資源檔檢查。單次時間如下。未做高併發或整頁 LCP 測量。 |
-| 7. GitHub | [README](../README.md)、[環境變數](../.env.example)、[忽略規則](../.gitignore) | 公開頁未登入 HTTP 200，從遠端乾淨複製後執行 npm ci 及 npm run build。提交前比對本機敏感值、常見金鑰型態和檔名。未提交 .env.local、.vercel、密碼或 API 金鑰。 |
+| 7. GitHub | [README](../README.md)、[環境變數](../.env.example)、[忽略規則](../.gitignore) | 公開頁未登入 HTTP 200，從遠端乾淨複製後執行 npm ci 及 npm run build。統一換行格式後重新下載，329 個建置檔逐位元組相符，75 項測試再次通過。提交前比對本機敏感值、常見金鑰型態和檔名。未提交 .env.local、.vercel、密碼或 API 金鑰。 |
 | 8. AI 協作 | [開發紀錄](../AI_LOG.md) | 依原始對話整理 Prompt、Problem、Solving，保留舊版歷程。未測外部生成模型可用性。 |
 | 9. 重新部署 | [Vercel 設定](../vercel.json) | Vercel production 已更新。首次比對時舊入口尚未切換，待兩個正式網域都顯示新版入口後重新執行，確認檔案內容與當次本機建置一致。 |
 
@@ -45,10 +45,10 @@
 
 | 項目 | 結果 |
 | --- | --- |
-| 首頁、其他 11 條 SPA 路徑 | 首頁 HTML 385 ms，其餘 25–338 ms。檢查相同的 JS 入口。 |
-| 動作及圖鑑頁 | 4,049,298 bytes，742 ms。縮圖仍需逐一繪製，下載時間不含生成縮圖。 |
-| 主要 JS 及 CSS | 581,997 bytes、415 ms 與 141,408 bytes、486 ms。建置仍有大檔提示。 |
-| API | health 首次 5,043 ms，stats 690 ms、species 454 ms、foods 650 ms、articles 439 ms、checklist 440 ms、products 447 ms、sources 444 ms、health-rules 431 ms。首次請求等待較長。 |
+| 首頁、其他 11 條 SPA 路徑 | 首頁 HTML 525 ms，其餘 27–485 ms。檢查相同的 JS 入口。 |
+| 動作及圖鑑頁 | 4,049,256 bytes，439 ms。縮圖仍需逐一繪製，下載時間不含生成縮圖。 |
+| 主要 JS 及 CSS | 581,997 bytes、267 ms 與 141,408 bytes、264 ms。建置仍有大檔提示。 |
+| API | health 首次 5,004 ms，stats 698 ms、species 470 ms、foods 661 ms、articles 455 ms、checklist 452 ms、products 460 ms、sources 450 ms、health-rules 451 ms。首次請求等待較長。 |
 | 資源 | 25 個 JS/CSS、4 個場景 GLB、23 個用品 GLB、3 個倉鼠 GLB、8 張輕量貼圖與 5 個音檔逐位元組相符。GLB 另檢查檔頭。 |
 
 ## 重跑
