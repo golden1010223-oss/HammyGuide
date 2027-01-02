@@ -33,3 +33,6 @@ html[data-theme="night"] .hab-page .hab-dock.supply-dock .supply-tab[aria-select
 /* The button row sits on the card itself; a second tinted layer showed as a dark box. */
 .hab-page .adopt .wizard-actions.hab-actions,
 html[data-theme="night"] .hab-page .adopt .wizard-actions.hab-actions{background:none}
+/* This row floats over the options on short screens, so a waiting button must not be see-through. */
+.hab-page .adopt .wizard-actions .btn-primary:disabled{opacity:1;background:#a3ad99;border-color:#a3ad99;color:#fffdf8;box-shadow:none}
+html[data-theme="night"] .hab-page .adopt .wizard-actions .btn-primary:disabled{background:#8f7462;border-color:#8f7462;color:#2b211c}
