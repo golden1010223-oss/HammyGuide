@@ -7,7 +7,6 @@ import { growthStage } from '@shared/habitat/supplies.js'
 const ROOM = {
   table: '/models/polyhaven-side-table-01.glb',
   plant: '/models/polyhaven-potted-plant-04.glb',
-  basket: '/models/polyhaven-wicker-basket-01.glb',
   duck: '/models/polyhaven-rubber-duck-toy.glb',
 }
 
@@ -116,7 +115,10 @@ export function coatIdFor(choiceId) {
 
 let loader
 const requests=new Map()
-export function getModel(id){
+// Variants that reuse another model with a different size and finish.
+export const MODEL_OF={'wheel-peach-large':'wheel-pastel-mint'}
+export function getModel(name){
+  const id=MODEL_OF[name]||name
   if(!loader||!id||models.has(id)||(!PROP_IDS.includes(id)&&!Object.hasOwn(ROOM,id)))return null
   if(!requests.has(id)){
     const path=ROOM[id]||'/models/v3/props/'+id+'.glb'
@@ -125,14 +127,11 @@ export function getModel(id){
   }
   return requests.get(id)
 }
-export function loadedModel(id){return models.has(id)}
+export function loadedModel(id){return models.has(MODEL_OF[id]||id)}
 export async function preloadHabitat(three, renderer,items=[]) {
   THREE = three
   if (ready) return
-  const [{ GLTFLoader }, { RGBELoader }] = await Promise.all([
-    import('three/addons/loaders/GLTFLoader.js'),
-    import('three/addons/loaders/RGBELoader.js'),
-  ])
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js')
   const gltfLoader = new GLTFLoader()
   const texLoader = new THREE.TextureLoader()
   loader=gltfLoader
@@ -149,22 +148,35 @@ export async function preloadHabitat(three, renderer,items=[]) {
     roughnessMap: loadTexture(texLoader, '/textures/lite/dense_sand_rough_1k.webp', false),
     aoMap: loadTexture(texLoader, '/textures/lite/dense_sand_arm_1k.webp', false),
   }
-  const hdr = await new RGBELoader().loadAsync('/textures/wooden_studio_09_1k.hdr').catch(()=>null)
-  if(hdr){
-  hdr.mapping = THREE.EquirectangularReflectionMapping
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  envMap = pmrem.fromEquirectangular(hdr).texture
-  hdr.dispose()
-  pmrem.dispose()
-  }
+  envMap = warmStudio(renderer)
   await Promise.all(jobs)
   ready = true
+}
+
+// A cream room with a ceiling lamp and one window, captured once for soft reflections.
+// Neutral walls keep white fur white, and there is no image to download.
+function warmStudio(renderer){
+  const room=new THREE.Scene(),box=new THREE.BoxGeometry(1,1,1)
+  const add=(color,power,x,y,z,w,h,d,side=THREE.FrontSide)=>{
+    const node=new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:new THREE.Color(color).multiplyScalar(power),side}))
+    node.position.set(x,y,z);node.scale.set(w,h,d);room.add(node)
+  }
+  add(0xfff0e2,.9,0,0,0,20,12,20,THREE.BackSide)
+  add(0xe2c3a2,.75,0,-5.9,0,20,.1,20)
+  add(0xfff6ea,14,-2,5.8,3,7,.1,5)
+  add(0xfff8f0,7,-9.8,1.5,4,.1,5,7)
+  add(0xffe6cc,3.5,9.8,1,-2,.1,4,5)
+  const pmrem=new THREE.PMREMGenerator(renderer)
+  const map=pmrem.fromScene(room,.03).texture
+  pmrem.dispose()
+  room.traverse(n=>n.material?.dispose());box.dispose()
+  return map
 }
 
 export function applyStudioEnvironment(scene) {
   if (!scene || !envMap) return false
   scene.environment = envMap
-  scene.environmentIntensity = .18
+  scene.environmentIntensity = .24
   return true
 }
 
@@ -256,8 +268,8 @@ export function plushLook(choiceId) {
   return PLUSH[choiceId] || PLUSH.syrian
 }
 
-export async function makeHamster(choiceId, growthPct = 0) {
-  return makeMalt(THREE, choiceId, growthStage(growthPct), lookFor(choiceId), plushLook(choiceId),sizeAt(growthPct))
+export async function makeHamster(choiceId, growthPct = 0, shells = 20) {
+  return makeMalt(THREE, choiceId, growthStage(growthPct), lookFor(choiceId), plushLook(choiceId),sizeAt(growthPct),shells)
 }
 
 export function oakMaterial(repeat = 1) {

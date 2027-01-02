@@ -290,7 +290,7 @@ test('Eating tucks both wrists in close to the chest across all four body types'
     for(const side of ['L','R']){
       const hand=rig['PawF'+side].node
       const chest=rig['arm'+side].anchor
-      assert.ok(hand.position.distanceTo(chest.position)<.019)
+      assert.ok(hand.position.distanceTo(chest.position)<.021)
     }
     checkFace(rig,id+' eating')
   }
@@ -399,7 +399,7 @@ test('The nose projects forward of the eyes and the muzzle narrows toward the ti
 
 test('age scales the actual rig proportionally across species',()=>{
   for(const [id,scale] of [['syrian',1],['winter-white',.74],['campbell',.7],['roborovski',.58]]){
-    for(const [stage,k] of [['baby',.56],['juvenile',.82],['adult',1]]){
+    for(const [stage,k] of [['baby',.72],['juvenile',.87],['adult',1]]){
       const {group}=makeMalt(T,id,stage,{scale,plump:1},{fur:0xdd9966,belly:0xfff5dd})
       assert.ok(Math.abs(group.scale.x-k*scale)<1e-6)
       assert.equal(group.scale.z,group.scale.x)

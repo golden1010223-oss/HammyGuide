@@ -2,9 +2,11 @@ import {monthSize} from '../../../../shared/habitat/growth.js'
 import {faceGuard} from './contact.js'
 import {opening,createSleeves,roundShoulders,chestWeights,stitchSleeves} from './sleeve.js'
 import {makeDetails} from './details.js'
+import {furCoat,furLength} from './fur.js'
+import {makeSnout,makeWhiskers} from './snout.js'
 // One continuous surface from rump to nose. Measurements in cm before the stage scale.
 // Body and Head are actual skinning bones; accessories use the same bind transforms.
-export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,juvenile:2,adult:3})[stage])) {
+export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,juvenile:2,adult:3})[stage]), shells = 20) {
   const group = new T.Group(), root = new T.Group()
   const dwarf = look.scale < .9
   group.scale.setScalar(look.scale * size)
@@ -30,7 +32,6 @@ export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,
   bones.push(attach(root,new T.Bone(),'Surface',0,0,0))
   const skeleton=new T.Skeleton(bones)
   const mat=(color,roughness=.85,extra={})=>new T.MeshStandardMaterial({color,roughness,...extra})
-  const dark=mat(0x633936)
   const eyeMat=mat(0x190e0a,.19,{envMapIntensity:.48})
   const glint=new T.MeshBasicMaterial({color:0xfff9eb})
   const round=new T.SphereGeometry(.01,20,14)
@@ -47,10 +48,21 @@ export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,
   const profile=[
     [-6.65,.01,3.25,3.26],[-6.52,1.04,2.28,4.32],[-6.06,2.08,1.26,5.5],
     [-5.15,3,.63,6.45],[-3.65,3.69,.36,7],[-2,3.85,.34,7.09],
-    [-.45,3.62,.46,6.86],[1.05,3.22,.62,6.6],[2.4,3.27,.76,6.93],
-    [3.45,3.16,.87,6.94],[4.45,2.76,1.12,6.34],[5.27,2.22,1.43,5.48],
-    [5.95,1.62,1.82,4.46],[6.58,.99,2.22,3.72],[6.98,.54,2.54,3.36],
-    [7.14,.01,2.97,2.98]]
+    [-.45,3.62,.46,6.86],[1.05,3.22,.62,6.6],[2.4,3.2,.76,6.93],
+    // The whole head carries forward: high brow, deep cheeks, short blunt muzzle.
+    [3.4,3.04,.90,7.04],[4.2,2.82,1.16,6.88],[4.9,2.47,1.46,6.46],
+    [5.5,2.02,1.62,5.86],[6.05,1.62,1.70,5.20],[6.55,1.30,1.80,4.60],
+    [6.92,1.03,1.98,4.16],[7.16,.66,2.28,3.84],[7.24,.01,3.06,3.07]]
+  // Dwarf species have a short, domed face with a small muzzle. Roborovskis are
+  // the shortest of all. Syrians keep the longer head and the broad snout.
+  if(dwarf)for(const p of profile){
+    const t=smooth(4.2,7,p[0]),brow=Math.exp(-((p[0]-5.3)**2)/.9)
+    p[1]*=1+.05*brow-(robo?.16:.2)*t
+    p[2]+=.16*t
+    p[3]+=brow*(robo?.30:camp?.14:.22)-.12*t
+    if(p[0]>3.4)p[0]=3.4+(p[0]-3.4)*(robo?.90:.95)
+  }
+  const tipZ=profile.at(-1)[0],short=tipZ-7.24
   for(const point of profile){
     const trunk=1-smooth(-1,2.2,point[0])
     const back=Math.exp(-((point[0]+1.9)**2)/8)
@@ -72,7 +84,9 @@ export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,
     const y=lo+(hi-lo)*(.5+.5*a)
     // Keep the cheek volume behind the eye and taper smoothly to the nose.
     const pad=(dwarf?.12:.16)*cheek*(1-a*a)*(1-smooth(3.55,4.32,y))
-    return V(x+pad*b,y,z)
+    // Two small whisker pads round off the tip of the muzzle.
+    const puff=(dwarf?.10:.12)*Math.exp(-((z-6.58-short)**2)/.2-((y-2.72)**2)/.24)
+    return V(x+(pad+puff)*b,y,z)
   }
   function pigment(p) {
     const {x,y,z}=p
@@ -94,7 +108,7 @@ export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,
     }
     if(dwarf && !robo && palette.stripe){
       const arch=abs(y-(3.35+.38*cos(z*1.39)+ripple))
-      col.lerp(stripe,(camp?.14:.42)*smooth(2.26,3.15,side)*(1-smooth(.05,.6,arch)))
+      col.lerp(stripe,(camp?.12:.2)*smooth(2.26,3.15,side)*(1-smooth(.05,.6,arch)))
     }
     if(id==='syrian-panda'){
       const band=1-smooth(-4.32,-3.65,z+ripple+.2*x)+smooth(.8,1.52,z+ripple-.24*x)
@@ -107,13 +121,15 @@ export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,
     }
     if(robo) col.lerp(belly,smooth(3.5,5.5,z)*(1-smooth(3.8,4.25,y)))
     if(black) col.lerp(chocolate,.18*smooth(3,6.8,y))
-    const bib=1-smooth(2.38,3.45,y+.31*cos(x*1.25)+ripple-.51*smooth(1,5,z)+(dwarf?.31*cos(1.39*z):0))
-    const muzzle=smooth(4.2,6.25,z)* (1-smooth(2.85,4.42,y+ripple))
-    const brow=robo?smooth(3.55,4.55,z)*smooth(4.25,4.95,y)*(1-smooth(.35,.88,abs(side-1.66))):0
+    const bib=1-smooth(dwarf?2.05:1.45,dwarf?3.7:3.25,y+.31*cos(x*1.25)+ripple-(dwarf?.51:.2)*smooth(1,5,z)+(dwarf?.31*cos(1.39*z):0))
+    const muzzle=smooth(4.6,6.5,z)* (1-smooth(2.85,dwarf?4.42:4.05,y+ripple))
+    const brow=robo?smooth(3.55,4.55,z)*smooth(4.9,5.55,y)*(1-smooth(.35,.88,abs(side-1.5))):0
     // A soft apricot crescent follows the cheeks, fading into the cream bib.
     const blush=Math.exp(-((z-4.64)**2+(y-3.24)**2*2.6))*smooth(1.76,2.45,side)
     if(!black)col.lerp(new T.Color(0xf0a18a),blush*.23)
-    return col.lerp(belly,Math.max(bib,muzzle,brow)).multiplyScalar(.92+.16*rand())
+    // Bare pink skin shows through the thin hair around the nose.
+    const snout=Math.exp(-((z-tipZ)**2)/.35-((y-3.1)**2)/.5)
+    return col.lerp(belly,Math.max(bib,muzzle,brow)).lerp(new T.Color(black?0x8d6a62:0xeeb3a5),.5*snout).multiplyScalar(.92+.16*rand())
   }
   const geom=new T.BufferGeometry(), pos=[], colors=[],indices=[], weights=[], joints=[]
   function vertex(p,c) {
@@ -129,8 +145,10 @@ export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,
   }
   const m=88,n=64
   for(let i=0;i<=m;i++) for(let j=0;j<n;j++){
-    const p=surface(i/m,j*PI*2/n)
-    vertex(p,pigment(p))
+    const p=surface(i/m,j*PI*2/n),tone=pigment(p)
+    // Make room behind the separate snout piece for the open mouth.
+    if(p.z>5.6)p.z-=.5*(1-smooth(.38,.72,Math.hypot(p.x/1.5,(p.y-2.8)/1.35)/(robo?.80:dwarf?.84:1)))
+    vertex(p,tone)
     if(i===m || opening(i+.5,j+.5)) continue
     const a=i*n+j,b=i*n+(j+1)%n
     indices.push(a,a+n,b, b,a+n,b+n)
@@ -139,19 +157,21 @@ export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,
   const seams=stitchSleeves(T,{pos,indices,weights,joints,colors},n,belly,rand)
   // Short tapered guard hairs grow back along the body; their roots share the skin weights.
   const hairStart=pos.length/3,hairNormals=[]
-  for(let i=0;i<11900;i++){
+  const fluffy=robo?1.12:dwarf?1.16:1
+  for(let i=0;i<5200;i++){
     const u=.05+rand()*.87,v=rand()*PI*2,p=surface(u,v)
     if(opening(u*m,v*n/(PI*2))) continue
+    const long=furLength(p,fluffy)
     const along=surface(u-.002,v).sub(p).normalize()
     const side=surface(u,v+.002).sub(p).normalize()
     const normal=side.clone().cross(along).normalize()
     hairNormals.push(normal.x,normal.y,normal.z)
-    const tint=pigment(p).multiplyScalar(.77+rand()*.46)
+    const tint=pigment(p).multiplyScalar(.9+rand()*.24)
     const j=pos.length/3
-    const dir=along.multiplyScalar(.12+.17*rand()).addScaledVector(side,(rand()-.5)*.12)
-    vertex(p.clone().addScaledVector(side,-.018),tint)
-    vertex(p.clone().addScaledVector(side,.018),tint)
-    vertex(p.clone().add(dir).addScaledVector(normal,(.055+.087*rand())*(1+.42*smooth(1.8,3.1,abs(p.x)))),tint.clone().multiplyScalar(1.1))
+    const dir=along.multiplyScalar(long*(.62+.5*rand())).addScaledVector(side,(rand()-.5)*.3*long)
+    vertex(p.clone().addScaledVector(side,-.013),tint)
+    vertex(p.clone().addScaledVector(side,.013),tint)
+    vertex(p.clone().add(dir).addScaledVector(normal,long*(.42+.38*rand())),tint.clone().multiplyScalar(1.1))
     indices.push(j,j+1,j+2)
   }
   geom.setAttribute('position',new T.Float32BufferAttribute(pos,3))
@@ -169,29 +189,66 @@ export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,
   geom.userData={trunkIndices,trunkPoints:(m+1)*n,seams}
   root.add(skin);group.updateMatrixWorld(true)
   skin.bind(skeleton)
+  // The plush layer follows the trunk, the shoulder folds and the forearms.
+  const roots=pos.map(v=>v*100),lengths=new Array(pos.length/3).fill(0),ids=[]
+  const at=V(0,0,0)
+  for(let i=0;i<(m+1)*n;i++){ids.push(i);lengths[i]=furLength(at.fromArray(roots,3*i),fluffy)}
+  for(const {rim,rings,rows} of seams){
+    const around=rim.reduce((sum,i)=>sum+lengths[i],0)/rim.length
+    rows.slice(1,-1).forEach((row,k)=>row.forEach((i,l)=>{ids.push(i);lengths[i]=lengths[rim[l]]*(1-(k+1)/8)+.2*(k+1)/8}))
+    rings.slice(1).forEach((ring,k)=>ring.forEach((i,l)=>{
+      ids.push(i);lengths[i]=Math.min(around,.22)*(1-smooth(.5,1,(k+1)/(rings.length-1)))+.012
+      // Undo the coincident rest ring so neighbouring strands differ.
+      roots[3*i]+=7;roots[3*i+1]-=.06*k
+    }))
+  }
+  if(shells){
+    const coat=furCoat(T,skin,{ids,roots,lengths,shells,density:robo?11:dwarf?12.5:14})
+    root.add(coat)
+    group.userData.coat=coat
+  }
   skin.roundShoulders=roundShoulders(T,skin,bones,root)
   skin.frustumCulled=false
   skin.castShadow=true;skin.receiveShadow=true
   const details=makeDetails(T,palette,rand)
+  // Point on the front of the face at a given x and y, relative to the head joint.
+  const cuts=Array.from({length:500},(_,i)=>{const u=.999-.001*i,c=curve.getPoint(u);return [u,c.x,c.z,roof.getPoint(u).y]})
+  const onFace=(x,y,out=0)=>{
+    const inside=([u,,lo,hi])=>{const a=2*(y-lo)/(hi-lo)-1;return abs(a)<1&&surface(u,Math.acos(a)).x>=abs(x)}
+    let near=0,far=cuts.length-1
+    while(far-near>1){const mid=near+far>>1;if(inside(cuts[mid]))far=mid;else near=mid}
+    return V(x*.01,(y-3.58)*.01,(cuts[far][1]-2.15+out)*.01)
+  }
+  const eyeSize=robo?1.3:dwarf?1.22:1,eyeY=dwarf?4.78:4.85,eyeZ=5.25
+  // Seat the eye on the skin: find how wide this species' face is beside it.
+  let eyeX=.8
+  while(eyeX<2.6&&onFace(eyeX,eyeY).z*100+2.15>eyeZ)eyeX+=.01
+  eyeX-=dwarf?.10:.11
   const earMat=mat(0xffffff,.82,{vertexColors:true,side:T.DoubleSide})
-  const whiskers=new T.LineBasicMaterial({color:0xfff5df,transparent:true,opacity:.155,depthWrite:false})
   // Positions on the head are expressed relative to the neck joint (0,3.58,2.15).
   for(const sign of [-1,1]){
     const suffix=sign>0?'L':'R'
-    const eye=oval(head,'Eye'+suffix,eyeMat,sign*1.84,.68,2.97,.452,.497,.414)
+    const eye=oval(head,'Eye'+suffix,eyeMat,sign*eyeX,eyeY-3.58,eyeZ-2.15,.44*eyeSize,.48*eyeSize,.40*eyeSize)
     eye.rotation.y=sign*.70
     oval(eye,'Catchlight'+suffix,glint,-.33,.45,.87,.15,.137,.055)
     oval(eye,'Speck'+suffix,glint,.35,-.33,.88,.065,.065,.045)
     const geo=new T.BufferGeometry(),xyz=[],rgb=[],tris=[]
-    for(let r=0;r<=10;r++)for(let k=0;k<32;k++){
-      const f=r/10,t=k*2*PI/32
-      const lobe=1+.07*sin(3*t+sign)
-      xyz.push(.0098*f*cos(t)*lobe*(1+.16*sin(t)),.0109*f*sin(t)+.007,
-        .006*(f*f-.68*smooth(.84,1,f)+.09*sin(t*3)*f))
-      const c=new T.Color(0xad6d60).lerp(new T.Color(black?0x352729:dwarf?0x796058:0x815549),smooth(.15,.85,f))
-        .lerp(base,.62*smooth(.85,1,f))
+    // A thin shell with a rolled rim, a fold inside the upper edge and a
+    // deep bowl that leads into the ear canal.
+    const R=22,K=48
+    for(let r=0;r<=R;r++)for(let k=0;k<K;k++){
+      const f=r/R,t=k*2*PI/K
+      const lobe=1+.05*sin(3*t+sign)-.05*Math.exp(-((t-PI*(sign>0?.18:.82))**2)/.05)
+      const u=f*cos(t),v=f*sin(t),upper=smooth(-.35,.45,v)
+      const fold=Math.exp(-(((f-.64-.05*sin(t*2))/.085)**2))*upper
+      const bowl=Math.exp(-(u*u/.13+(v+.34)**2/.17)),canal=Math.exp(-((u+sign*.05)**2+(v+.5)**2)/.022)
+      xyz.push(.0088*u*lobe*(1+.16*sin(t)),.0109*v+.007,
+        .0030*f*f-.0006*smooth(.93,1,f)+.00085*fold-.0017*bowl-.0016*canal)
+      const c=new T.Color(0xc98d80).lerp(new T.Color(black?0x4a3839:dwarf?0x8d7a74:0x77625c),smooth(.1,.8,f))
+        .lerp(base,.3*smooth(.9,1,f))
+        .lerp(new T.Color(0xe7b3a3),.42*fold).lerp(new T.Color(0x9c5c53),.55*bowl).lerp(new T.Color(0x3d2220),.88*canal)
       rgb.push(c.r,c.g,c.b)
-      if(r){const a=r*32+k,b=r*32+(k+1)%32;tris.push(a-32,a,b,b,b-32,a-32)}
+      if(r){const a=r*K+k,b=r*K+(k+1)%K;tris.push(a-K,a,b,b,b-K,a-K)}
     }
     geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
     geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(tris);geo.computeVertexNormals()
@@ -201,36 +258,26 @@ export function makeMalt(T, id, stage, look, palette, size = monthSize(({baby:1,
     if(robo){ear.scale.x*=1.15;ear.scale.y*=.91;ear.position.x*=1.05}
     if(camp){ear.scale.y*=1.13;ear.scale.x*=.9}
     if(dwarf&&!camp&&!robo)ear.scale.x*=1.06
-    for(let i=0;i<3;i++){
-      const path=new T.QuadraticBezierCurve3(V(sign*.008,-.006,.045),V(sign*.021,-.002-i*.003,.052),V(sign*(.036+rand()*.011),.003-.006*i,.050-i*.002))
-      head.add(new T.Line(new T.BufferGeometry().setFromPoints(path.getPoints(8)),whiskers))
-    }
-    const lip=new T.QuadraticBezierCurve3(V(0,-.0082,.0438),V(.0014*sign,-.0106,.0424),V(.0036*sign,-.0097,.0416))
-    const mouth=attach(head,new T.Mesh(new T.TubeGeometry(lip,8,.00023,5,false),dark),'Mouth'+suffix,0,-.82,4.94)
-    mouth.geometry.translate(0,.0082,-.0438)
+    head.add(makeWhiskers(T,{onFace,size:robo?.80:dwarf?.84:1,sign,color:black?0xd8c6b8:dwarf?0x7b6a5e:0xa98a70,rand}))
+    // Tragus: the small flap in front of the canal.
+    const flap=oval(ear,'Tragus',mat(base.clone().lerp(new T.Color(0xc98d80),.45)),-sign*.34,.12,.26,.17,.30,.12)
+    flap.rotation.z=sign*.35
+    attach(head,new T.Object3D(),'Mouth'+suffix,0,-1,4.9)
     for(const hind of [false,true]){
       const paw=attach(root,new T.Group(),'Paw'+(hind?'B':'F')+suffix,sign*(hind?2.14:1.64),.34,hind?-3.45:2.87)
       details.foot(root,paw,hind,suffix)
     }
   }
-  const muzzle=attach(head,new T.Group(),'muzzleGroup',0,-.57,4.93)
-  // A soft triangular rhinarium. The crease sits below the tip and the
-  // two tiny slits turn away from the camera along the outer wings.
-  const tip=new T.SphereGeometry(1,28,18)
-  const points=tip.attributes.position
-  for(let i=0;i<points.count;i++){
-    const x=points.getX(i),y=points.getY(i),z=points.getZ(i)
-    points.setXYZ(i,.00315*x*(.85+.38*y),.0018*y+.00033*x*x-.00016,.00176*z+.00021*y+.00028)
+  // Joints the gestures use as landmarks; the visible face is the snout below.
+  const muzzle=attach(head,new T.Group(),'muzzleGroup',0,-.42,tipZ-2.15-.07)
+  attach(muzzle,new T.Object3D(),'Nose',0,0,.012)
+  attach(head,new T.Object3D(),'LowerLip',0,-1.2,4.8)
+  const snout=makeSnout(T,{onFace,pigment,size:robo?.80:dwarf?.84:1,nose:dwarf?.84:1,black,smooth,shells:shells&&Math.min(shells,12)})
+  head.add(snout)
+  if(shells){
+    const trunk=group.userData.coat,whole=trunk.detail
+    trunk.detail=count=>{whole(count);snout.userData.coat.detail(count*.6)}
   }
-  tip.computeVertexNormals()
-  const nose=attach(muzzle,new T.Mesh(tip,mat(0xd98983,.62)),'Nose',0,0,.012)
-  for(const sign of [-1,1]){
-    const crease=oval(nose,'Nostril',mat(0x9c5750),sign*.212,.025,.117,.065,.023,.022)
-    crease.rotation.set(0,sign*.51,sign*.24)
-  }
-  const cleft=new T.QuadraticBezierCurve3(V(0,-.0015,.0012),V(0,-.0022,.0008),V(0,-.0027,.00025))
-  muzzle.add(new T.Mesh(new T.TubeGeometry(cleft,5,.00016,5,false),dark))
-  oval(head,'LowerLip',mat(0x874b44),0,-.984,4.833,.211,.062,.067)
   details.tail(body)
   const snack=oval(head,'Seed',mat(0x8a5634),0,-1.55,5.13,.375,.69,.24)
   snack.rotation.x=-.17; snack.visible=false

@@ -8,6 +8,9 @@ import {canLift,deck,seat,grounded} from '@shared/habitat/levels.js'
 import { isOutOfBounds, overlaps, pointInItem } from '@shared/habitat/geometry.js'
 import { applyStudioEnvironment, loadedModel, getModel, makeHamster, preloadHabitat } from './assets.js'
 import { bedTexture } from './bedding.js'
+import { createTerrain, pressKey } from './terrain.js'
+import { createBurrow, footing, planBurrow } from './burrow.js'
+import { denSpots, roomFor, walkIn } from './den.js'
 import { buildHamster, buildProp, buildRoom, buildTank, disposeObject, ROOM_BACKGROUNDS } from './models.js'
 import { BEHAVIOR_LABEL, trustStage } from './behavior.js'
 import { runningPose } from './wheel.js'
@@ -97,6 +100,77 @@ function beddingY() {
   return Math.min(Math.max(depth, 0), Math.max(height - 0.5, 0))
 }
 
+// Loose bedding: the local offset above or below the average depth.
+let terrain=createTerrain(props.cage,props.items)
+let pressed=pressKey(props.items)
+let burrow=null, soil=null
+const burrowKey=()=>'hammy.burrow.'+(props.seed||'guest')
+function loadBurrow() {
+  try { return JSON.parse(localStorage.getItem(burrowKey())) } catch { return null }
+}
+let warren=loadBurrow()
+function saveBurrow() {
+  if(props.preview||!warren)return
+  try { localStorage.setItem(burrowKey(),JSON.stringify(warren)) } catch { /* Private browsing: keep it for this visit only. */ }
+}
+const burrowReady=()=>!!burrow?.plan&&burrow.reach>=burrow.full
+const groundItems=()=>burrow?.plan?[...props.items,burrow.plan.press]:props.items
+// Put a remembered burrow back. Furniture standing on it hides it until moved.
+function restoreBurrow() {
+  if(!THREE||!scene||props.preview)return
+  if(!burrow){
+    burrow=createBurrow(THREE,()=>soil??=bedTexture(THREE,'pellet'))
+    scene.add(burrow.group)
+  }
+  const plan=warren&&planBurrow(props.cage,props.items,warren.scale,warren)
+  if(plan&&plan.x===warren.x&&plan.dir===warren.dir){
+    const now=burrow.plan
+    if(now&&now.x===plan.x&&now.dir===plan.dir&&now.bed===plan.bed&&now.z===plan.z&&now.r===plan.r)return
+    burrow.set(plan);burrow.reach=warren.reach;burrow.stash=warren.stash
+  }else if(burrow.plan){
+    burrow.set(null)
+  }
+  if(ham.state==='tunnel'&&!burrow.plan)surfaceNow()
+}
+function surfaceNow() {
+  ham.trip=ham.home=null
+  ham.state='idle';ham.timer=1;ham.pose=''
+  hamster.rotation.x=0
+  setBehavior('idle')
+}
+function settleBedding(force=false) {
+  const key=pressKey(props.items)
+  if(!force&&key===pressed)return
+  pressed=key
+  restoreBurrow()
+  terrain=createTerrain(props.cage,groundItems())
+  if(!force)tankGroup?.userData.settle?.(groundItems())
+}
+// Animation code works on a level floor. The slope is laid over the finished pose
+// and lifted off again before the next frame.
+function liftGround() {
+  if(!ham.ground)return
+  hamster.position.y-=ham.ground.y
+  hamster.rotation.x-=ham.ground.pitch
+  hamster.rotation.z-=ham.ground.roll
+  ham.ground=null
+}
+function layGround(dt) {
+  const spot=terrain.support(hamster.position.x,hamster.position.z,hamster.rotation.y,hamster.scale.x)
+  const buried=ham.state==='burrow'||ham.state==='dig'||ham.state==='peek'
+  let on=buried?.5:1
+  if(ham.state==='den'||ham.state==='tunnel')on=ham.level
+  if(ham.state==='wheel')on=1-THREE.MathUtils.smoothstep(Math.min(6.1-ham.timer,ham.timer),0,.44)
+  const ease=ham.slope?1-Math.exp(-dt*11):1
+  ham.slope??={pitch:0,roll:0}
+  ham.slope.pitch+=(spot.pitch*on-ham.slope.pitch)*ease
+  ham.slope.roll+=(spot.roll*on-ham.slope.roll)*ease
+  ham.ground={y:spot.y*(buried?1:on),pitch:ham.slope.pitch,roll:ham.slope.roll}
+  hamster.position.y+=ham.ground.y
+  hamster.rotation.x+=ham.ground.pitch
+  hamster.rotation.z+=ham.ground.roll
+}
+
 function surfaceY(item) {
   return beddingY()+(Number(item?.props?.elevationCm)||0)
 }
@@ -146,8 +220,8 @@ function view(name) {
       }
       dir.set(.28, .21, 1).normalize()
     } else {
-      center.set(props.cage.lengthCm * 0.5, beddingY() * 0.42, props.cage.widthCm * 0.46)
-      dist = Math.min(Math.max(props.cage.lengthCm * 1.62, 176), 220)
+      center.set(props.cage.lengthCm * 0.5, beddingY() * 0.72, props.cage.widthCm * 0.5)
+      dist = Math.min(Math.max(props.cage.lengthCm * 1.34, 140), 205)
       dir.set(0.25, 0.59, 1.08).normalize()
       // Keep both ends reachable on phones, with space below for the tools.
       if(aspect<1.2 || props.cage.lengthCm>135){
@@ -315,7 +389,7 @@ function puffCrumbs() {
     )
     bit.position.set(
       hamster.position.x + (Math.random() - 0.5) * 4,
-      beddingY() + 0.4,
+      beddingY() + 0.4 + terrain.height(hamster.position.x, hamster.position.z),
       hamster.position.z + (Math.random() - 0.5) * 4,
     )
     bit.userData.vy = 4 + Math.random() * 5
@@ -342,11 +416,11 @@ function showMound(on) {
   ensureBurrowBits()
   if (!burrowMound || !hamster) return
   burrowMound.visible = on
-  if (on) burrowMound.position.set(hamster.position.x, beddingY() + 0.15, hamster.position.z + 0.05)
+  if (on) burrowMound.position.set(hamster.position.x, beddingY() + 0.15 + terrain.height(hamster.position.x, hamster.position.z), hamster.position.z + 0.05)
 }
 
 function burrowed() {
-  return ham.state === 'dig' || ham.state === 'burrow' || ham.state === 'peek'
+  return ['dig','burrow','peek','den','tunnel'].includes(ham.state)
 }
 
 function hamsterHeight() {
@@ -367,7 +441,14 @@ function popOut(after = null) {
   if (!hamster) return
   if (after) ham.afterExit = after
   if (ham.state === 'peek') return
+  if (ham.state === 'den') { ham.home.phase='out'; return }
+  if (ham.state === 'tunnel') {
+    if(ham.trip.phase==='rest'||ham.trip.phase==='turn')ham.trip.turned=true
+    ham.trip.phase='out';ham.trip.fast=true
+    return
+  }
   ham.exitDuration = props.motion === 'reduced' ? .65 : 2.45
+  liftGround()
   hamster.rotation.z=0
   ham.exitStart = hamster.position.clone()
   ham.exitDepth = Math.max(0,beddingY()-hamster.position.y)
@@ -383,6 +464,7 @@ function burrowNow(reason = 'idle') {
   if(queueWheelExit(()=>burrowNow(reason)))return
   if (!hamster || burrowed()) return
   ham.afterExit = null
+  if(startTunnel(reason))return
   ham.depth = sinkDepth('burrow')
   if(ham.depth<Math.max(1.4,hamster.scale.x*3)){
     ham.state='sniff';ham.timer=1.5;ham.goal='';setBehavior('sniff')
@@ -413,48 +495,226 @@ function callHamster() {
   setBehavior('come')
 }
 
-function scurryAway() {
-  if (!hamster) return
-  const depth = Number(props.cage.beddingDepthCm) || 0
-  if (depth >= 15 && Math.random() < 0.4) {
-    burrowNow('hide')
-    return
+// ---- Shelter: walk-in houses and the burrow along the front glass ----
+function findDen() {
+  const scale=hamster.scale.x,here=hamster.position,doors=[]
+  for(const item of props.items){
+    if(!walkIn(item))continue
+    const spots=denSpots(item,scale)
+    for(const side of spots.through?['front','back']:['front']){
+      const door=spots[side]
+      if(roomFor(door,props.cage,scale))doors.push({uid:item.uid,side,door,gap:Math.hypot(door.x-here.x,door.z-here.z)})
+    }
   }
-  const hide = hideTarget()
-  if (hide && Math.random() < 0.35) {
-    ham.toX = hide.x
-    ham.toZ = hide.z
-    ham.goal = 'hide'
-  } else {
-    const L = props.cage.lengthCm
-    const W = props.cage.widthCm
-    const corners = [[10, 10], [L - 10, 10], [10, W - 12], [L - 10, W - 12]]
-    corners.sort((a, b) => {
-      const da = Math.hypot(a[0] - hamster.position.x, a[1] - hamster.position.z)
-      const db = Math.hypot(b[0] - hamster.position.x, b[1] - hamster.position.z)
-      return db - da
-    })
-    ham.toX = THREE.MathUtils.clamp(corners[0][0], 8, Math.max(L - 8, 9))
-    ham.toZ = THREE.MathUtils.clamp(corners[0][1], 8, Math.max(W - 10, 9))
-    ham.goal = 'flee'
+  doors.sort((a,b)=>a.gap-b.gap)
+  return doors.slice(0,5).find(({door})=>{
+    const end=approach(here,door,props.items,props.cage,scale,'hide').at(-1)||here
+    return Math.hypot(end.x-door.x,end.z-door.z)<.5
+  })||null
+}
+function runTo(goal,spot,fast) {
+  ham.goal=goal
+  ham.toX=spot.x
+  ham.toZ=spot.z
+  ham.route=null
+  ham.state=fast?'flee':'walk'
+  ham.timer=8
+  setBehavior(ham.state)
+}
+// Head for the burrow or the nearest house with a free doorway.
+function goHome(fast) {
+  if(burrowReady()&&Math.random()<(fast?.35:.5)&&startTunnel(fast?'hide':'rest'))return true
+  const den=findDen()
+  if(!den)return burrowReady()&&startTunnel(fast?'hide':'rest')
+  ham.home={...den,phase:'in',fast}
+  runTo('hide',den.door,fast)
+  return true
+}
+function runForCover() {
+  if(!hamster)return
+  if(queueWheelExit(runForCover))return
+  if(burrowed())return
+  if(!goHome(true)){
+    // No home within reach: bolt to the corner farthest from the hand.
+    const L=props.cage.lengthCm,W=props.cage.widthCm,m=Math.max(8,8.2*hamster.scale.x)
+    const from=ham.handOn?{x:ham.handX,z:ham.handZ}:hamster.position
+    const far=p=>Math.hypot(p.x-from.x,p.z-from.z)
+    const corner=[[m,m],[L-m,m],[m,W-m],[L-m,W-m]].map(([x,z])=>({x,z})).sort((a,b)=>far(b)-far(a))
+      .find(p=>{
+        const end=approach(hamster.position,p,props.items,props.cage,hamster.scale.x,'flee').at(-1)
+        return end&&Math.hypot(end.x-p.x,end.z-p.z)<1
+      })
+    runTo('flee',corner||randomHamsterPoint(),true)
   }
-  ham.yaw += Math.PI
-  ham.state = 'flee'
-  ham.timer = 2.8
-  setBehavior('flee')
-  if (ham.petNote) say(ham.petNote, 4200)
+  if(ham.petNote)say(ham.petNote,4200)
+}
+function stayHidden() {
+  const spot=ham.state==='den'?ham.home:ham.trip
+  spot.rest=Math.max(spot.rest||0,5)
+  say('先讓我躲一下嘛…',2600)
+}
+const slide=(spot,speed,dt)=>{
+  const dx=spot.x-hamster.position.x,dz=spot.z-hamster.position.z,d=Math.hypot(dx,dz)
+  const step=Math.min(d,speed*dt*Math.max(0,Math.cos(ham.yaw-hamster.rotation.y)))
+  if(d>.01){hamster.position.x+=dx/d*step;hamster.position.z+=dz/d*step}
+  return d-step<.06
+}
+function enterDen() {
+  const home=ham.home,item=props.items.find(i=>i.uid===home?.uid&&walkIn(i))
+  ham.goal=''
+  ham.route=null
+  const door=item&&denSpots(item,hamster.scale.x)[home.side]
+  if(!door||Math.hypot(door.x-hamster.position.x,door.z-hamster.position.z)>1){surfaceNow();return}
+  home.phase='in'
+  ham.state='den'
+  ham.level=1
+  setBehavior('hide')
+}
+function updateDen(dt) {
+  const home=ham.home,item=props.items.find(i=>i.uid===home?.uid&&walkIn(i))
+  if(!item)return surfaceNow()
+  const spots=denSpots(item,hamster.scale.x),door=spots[home.side]
+  const face=(from,to)=>{ham.yaw=Math.atan2(to.x-from.x,to.z-from.z)}
+  ham.pose='walk'
+  if(home.phase==='in'){
+    face(door,spots.inside)
+    if(slide(spots.inside,home.fast?24:9,dt)){
+      home.phase='stay'
+      home.rest=home.fast?6+Math.random()*3:5+Math.random()*4
+      home.peeking=false
+    }
+  }else if(home.phase==='stay'){
+    home.rest-=dt
+    // Look out of the doorway before deciding whether it is safe.
+    const look=!spots.through&&home.rest<2.4
+    if(!spots.through)face(spots.inside,door)
+    const settled=slide(look?spots.peek:spots.inside,4,dt)
+    ham.pose=look?(settled?'sniff':'walk'):'hide'
+    if(look&&!home.peeking){home.peeking=true;if(home.fast)say('外面安全了嗎？',2200)}
+    if(home.rest<=0){
+      if(trustStage(props.trust).id==='wary'&&ham.handOn&&props.petMode){home.rest=4;home.peeking=false}
+      else home.phase='out'
+    }
+  }else{
+    const other=home.side==='front'?'back':'front'
+    if(spots.through&&!home.exit)home.exit=roomFor(spots[other],props.cage,hamster.scale.x)?other:home.side
+    const way=spots[home.exit||home.side]
+    face(spots.inside,way)
+    if(slide(way,ham.afterExit?16:9,dt)){
+      const after=ham.afterExit
+      ham.afterExit=null
+      surfaceNow()
+      after?.()
+      return
+    }
+  }
+  const span=Math.hypot(spots.inside.x-door.x,spots.inside.z-door.z)||1
+  const deep=1-Math.min(1,Math.hypot(hamster.position.x-spots.inside.x,hamster.position.z-spots.inside.z)/span)
+  ham.level=1-THREE.MathUtils.smoothstep(deep,.1,.4)
+  hamster.position.y=beddingY()+spots.floor*(item.scale||1)*THREE.MathUtils.smoothstep(deep,.18,.5)
+}
+// Each dig lengthens one lasting burrow. Once finished it holds a nest and a larder.
+function startTunnel(reason) {
+  if(!hamster||props.preview||!THREE)return false
+  if(!burrow?.plan){
+    const scale=hamster.scale.x/sizeAt(props.growthPct)
+    const plan=planBurrow(props.cage,props.items,scale)
+    if(!plan)return false
+    warren={x:plan.x,dir:plan.dir,scale,reach:0,stash:warren?.stash||0}
+    restoreBurrow()
+    terrain=createTerrain(props.cage,groundItems())
+    tankGroup?.userData.settle?.(groundItems())
+  }
+  const gate=burrow.plan?.feet[0]
+  if(!gate)return false
+  const end=approach(hamster.position,gate,props.items,props.cage,hamster.scale.x,'burrow').at(-1)||hamster.position
+  if(Math.hypot(end.x-gate.x,end.z-gate.z)>.5)return false
+  ham.trip={reason,s:0,phase:'in',fast:reason==='hide',limit:Math.min(burrow.full,burrow.reach+3.7),rest:0}
+  runTo('burrow',gate,reason==='hide')
+  if(reason==='store')say('把種子塞進頰囊，帶回糧倉！',2600)
+  return true
+}
+function enterTunnel() {
+  const gate=burrow?.plan?.feet[0]
+  ham.goal=''
+  ham.route=null
+  if(!gate||!ham.trip||Math.hypot(gate.x-hamster.position.x,gate.z-hamster.position.z)>1){surfaceNow();return}
+  ham.state='tunnel'
+  ham.level=1
+  const done=burrowReady()
+  setBehavior(done?(ham.trip.reason==='store'?'store':'nest'):'dig')
+  if(!done)say(burrow.reach?'繼續把隧道挖長一點～':'開始挖我的地下小窩！')
+}
+function updateTunnel(dt) {
+  const trip=ham.trip,plan=burrow?.plan
+  if(!trip||!plan)return surfaceNow()
+  const scale=hamster.scale.x,end=plan.length
+  ham.pose='walk'
+  let spot=footing(plan,trip.s)
+  if(trip.phase==='in'){
+    const ahead=footing(plan,Math.min(end,trip.s+7.6*scale))
+    const need=trip.s+7.6*scale>=end?burrow.full:Math.max(0,ahead.node-1+.5)
+    const aligned=Math.max(0,Math.cos(spot.yaw-hamster.rotation.y))
+    if(need>burrow.reach+.01){
+      // Claw the soil away a little ahead of the nose, then step into the gap.
+      ham.pose='dig'
+      burrow.reach=Math.min(need,burrow.reach+dt*1.15)
+      trip.dug=true
+      if(Math.random()<.1)puffCrumbs()
+      if(burrow.reach>=trip.limit&&trip.limit<burrow.full){
+        trip.phase='out'
+        say('今天先挖到這裡，下次再繼續。',2600)
+      }
+    }else trip.s=Math.min(end,trip.s+dt*aligned*(trip.fast?24:trip.dug?7:10))
+    if(trip.s>=end){
+      trip.phase='rest';trip.turned=true
+      trip.rest=trip.reason==='hide'?7:trip.reason==='store'?3.4:8
+      if(trip.dug)say('地下小窩完工！可以睡覺，還能藏種子。',4200)
+      else if(trip.reason==='store'){
+        warren.stash=Math.min(18,warren.stash+3);burrow.stash=warren.stash
+        say(`糧倉裡有 ${warren.stash} 顆種子了。`,3000)
+      }
+      setBehavior(trip.reason==='store'?'store':'nest')
+    }
+  }else if(trip.phase==='rest'){
+    trip.rest-=dt
+    ham.pose=trip.reason==='store'&&trip.rest>1?'sniff':'rest'
+    if(trip.rest<=0)trip.phase='out'
+  }else{
+    const along=Math.max(0,Math.cos(spot.yaw+(trip.turned?Math.PI:0)-hamster.rotation.y))
+    trip.s=Math.max(0,trip.s-dt*along*(trip.turned?(trip.fast?16:10):7))
+    if(trip.s<=0){
+      warren.reach=burrow.reach
+      saveBurrow()
+      const after=ham.afterExit
+      ham.afterExit=null
+      surfaceNow()
+      after?.()
+      return
+    }
+  }
+  spot=footing(plan,trip.s)
+  ham.yaw=spot.yaw+(trip.turned?Math.PI:0)
+  ham.level=1-THREE.MathUtils.smoothstep(spot.node,0,1)
+  hamster.position.set(spot.x,spot.y,spot.z)
+  const facing=Math.cos(ham.yaw-hamster.rotation.y)
+  ham.lean=(ham.lean||0)+(spot.pitch*(trip.turned?-1:1)*facing-(ham.lean||0))*(1-Math.exp(-dt*9))
+  hamster.rotation.x=ham.lean
 }
 
 function reactToPet(message = '') {
   if(queueWheelExit(()=>reactToPet(message)))return
   if (!hamster) return
   ham.petNote = message || ''
+  const shy = trustStage(props.trust).id === 'wary'
+  if (shy && ham.state === 'den') { stayHidden(); return }
+  if (shy && ham.state === 'tunnel' && ham.trip.phase !== 'out') { stayHidden(); return }
   if (burrowed()) return popOut(() => reactToPet(message))
   if (message) say(message, 4200)
   const stage = trustStage(props.trust).id
   if (stage === 'wary') {
     ham.state = 'startle'
-    ham.timer = 0.32
+    ham.timer = 0.2
     ham.goal = ''
     setBehavior('startle')
     return
@@ -629,6 +889,7 @@ function itemKey(item) {
 
 function syncItems() {
   if (!itemGroup) return
+  settleBedding()
   const seen = new Set()
   for (const item of props.items) {
     seen.add(item.uid)
@@ -663,7 +924,7 @@ async function rebuildHamster() {
   const x = hamster?.position.x ?? Math.max((Number(props.cage.lengthCm) || 100) * 0.48, 14)
   const z = hamster?.position.z ?? Math.max((Number(props.cage.widthCm) || 50) * 0.66, 12)
   if (!sceneReady) loading.value = true
-  const built = await makeHamster(props.coat, props.growthPct)
+  const built = await makeHamster(props.coat, props.growthPct, mobileGpu() ? 11 : 20)
   if (disposed || job !== hamsterJob) {
     if (built?.group) disposeObject(built.group)
     return
@@ -679,6 +940,9 @@ async function rebuildHamster() {
   } else {
     hamster = buildHamster(THREE, props.coat, props.ageMonths)
   }
+  ham.ground=ham.slope=null
+  // Yaw first, so pitch and roll stay with the animal whichever way it faces.
+  hamster.rotation.order='YXZ'
   hamster.position.set(x, beddingY(), z)
   hamster.rotation.y = ham.yaw
   keepHamsterInside()
@@ -727,7 +991,9 @@ function buildCage() {
     tankGroup.removeFromParent()
     disposeObject(tankGroup)
   }
-  tankGroup = buildTank(THREE, props.cage)
+  settleBedding(true)
+  tankGroup = buildTank(THREE, props.cage, groundItems())
+  tankGroup.traverse(n=>{ if(burrow&&/^(beddingTop|bedding-|PaperFlakes)/.test(n.name))burrow.cut(n.material) })
   scene.add(tankGroup)
   buildRoomScene()
   const span = Math.max(props.cage.lengthCm, props.cage.widthCm, props.cage.heightCm, 40)
@@ -1045,8 +1311,11 @@ function onUp(event) {
     if (!props.petMode) hand.value.visible = false
     if (controls) controls.enabled = !props.petMode
     if (tapped) {
-      callHamster()
-      emit('pet')
+      // A shy hamster is not called over when touched. It bolts.
+      const shy=trustStage(props.trust).id==='wary'
+      if(shy)reactToPet('被摸了一下，嚇得躲起來了！')
+      else callHamster()
+      emit('pet',shy)
     }
     return
   }
@@ -1300,19 +1569,6 @@ function idleLife() {
   if (hamster.userData.earR) hamster.userData.earR.rotation.z = Math.sin(t / 760 + 1) * 0.08
 }
 
-function hideTarget() {
-  const hide = findItem('hide') || findItem('multiChamber') || findItem('tunnel')
-  if (!hide) return null
-  const dx = props.cage.lengthCm * 0.5 - hide.xCm
-  const dz = props.cage.widthCm * 0.5 - hide.yCm
-  const len = Math.hypot(dx, dz) || 1
-  const pad = Math.max(hide.wCm || 12, hide.dCm || 12) * 0.52 + 3.4
-  return {
-    x: THREE.MathUtils.clamp(hide.xCm + (dx / len) * pad, 8, Math.max(props.cage.lengthCm - 8, 9)),
-    z: THREE.MathUtils.clamp(hide.yCm + (dz / len) * pad, 8, Math.max(props.cage.widthCm - 8, 9)),
-  }
-}
-
 function wheelTrack(wheel){
   const model=itemGroup?.children.find(g=>g.userData.uid===wheel.uid)
   return runningPose(wheel,model?.userData.track,hamster.scale.x)
@@ -1350,30 +1606,6 @@ function beginDrink() {
   burstHearts('💧')
 }
 
-function fleeFromHand() {
-  if (Math.random() < 0.55) {
-    burrowNow('hide')
-    return true
-  }
-  const hide = hideTarget()
-  if (hide) {
-    ham.toX = hide.x
-    ham.toZ = hide.z
-    ham.goal = 'hide'
-  } else {
-    const dx = hamster.position.x - ham.handX
-    const dz = hamster.position.z - ham.handZ
-    const len = Math.hypot(dx, dz) || 1
-    ham.toX = hamster.position.x + (dx / len) * 22
-    ham.toZ = hamster.position.z + (dz / len) * 22
-    ham.goal = 'flee'
-  }
-  ham.state = 'flee'
-  ham.timer = 2.4
-  setBehavior('flee')
-  return false
-}
-
 function reactToHand(now) {
   if (!hamster || !ham.handOn || burrowed() || previewLocked()) return
   const stage = trustStage(props.trust).id
@@ -1381,8 +1613,9 @@ function reactToHand(now) {
   if (stage === 'wary') {
     if (dist < 20 && ham.state !== 'flee' && !burrowed() && now - ham.lastFlee > 1600) {
       ham.lastFlee = now
-      const hidInBed = fleeFromHand()
-      if (!hidInBed) say(Math.random() < 0.5 ? '！？還不熟…躲開了' : '先餵點零食讓我熟悉味道吧')
+      ham.petNote=''
+      runForCover()
+      say(Math.random() < 0.5 ? '！？還不熟…躲開了' : '先餵點零食讓我熟悉味道吧')
       emit('tame', { amount: 0, reason: 'dodge' })
     }
     return
@@ -1424,10 +1657,9 @@ function finishSeek() {
     ham.wheelEntry=hamster.position.clone()
     setBehavior('wheel')
   } else if (ham.goal === 'hide') {
-    ham.state = 'hide'
-    ham.timer = 2.6
-    if (hamster) hamster.position.y = beddingY()
-    setBehavior('hide')
+    enterDen()
+  } else if (ham.goal === 'burrow') {
+    enterTunnel()
   } else if (ham.goal === 'food') {
     ham.state = 'eat'
     ham.timer = 2.8
@@ -1454,6 +1686,11 @@ function finishSeek() {
 let mind=createMind(props.seed)
 let pending=null,plan=null,nextQuery=0
 watch(()=>props.seed,seed=>{
+  if(burrowed())surfaceNow()
+  warren=loadBurrow()
+  burrow?.set(null)
+  settleBedding()
+  if(THREE&&tankGroup){restoreBurrow();terrain=createTerrain(props.cage,groundItems());tankGroup.userData.settle?.(groundItems())}
   mind=createMind(seed)
   pending?.abort()
   plan=null
@@ -1462,7 +1699,7 @@ watch(()=>props.seed,seed=>{
 function sense(){
   const choices=['walk','rest','sniff','scratch','groom']
   if(findItem('wheel')) choices.push('wheel')
-  if(findItem('hide')||findItem('multiChamber')) choices.push('hide')
+  if(burrowReady()||props.items.some(walkIn)) choices.push('hide')
   if(findItem('foodBowl')?.props?.food) choices.push('food')
   if(findItem('waterBottle')) choices.push('water')
   if(findItem('sandBath')) choices.push('sand')
@@ -1496,6 +1733,12 @@ function obstructed(action){
 }
 function chooseIdleAction() {
   if(props.arrange || props.preview){ham.timer=.7;return}
+  if(ham.state==='idle' && props.motion!=='reduced' && Math.random()<.3){
+    ham.state=['listen','stretch','shake','yawn'][Math.floor(Math.random()*4)]
+    ham.timer={listen:1.7,stretch:1.7,shake:.85,yawn:2.3}[ham.state]
+    setBehavior(ham.state)
+    return
+  }
   const input=sense()
   const planned=plan && plan.expires>performance.now() && input.choices.includes(plan.choice)
   const choice=planned?plan.choice:input.choices[0]
@@ -1545,13 +1788,7 @@ function chooseIdleAction() {
     if (hamster.userData.rig) hamster.userData.rig.scratchSide = Math.random() < 0.5 ? -1 : 1
     setBehavior('scratch')
   } else if (choice==='hide') {
-    const spot = hideTarget()
-    ham.goal = 'hide'
-    ham.toX = spot.x
-    ham.toZ = spot.z
-    ham.state = 'walk'
-    ham.timer = 6
-    setBehavior('walk')
+    if(!goHome(false)){mind.avoid('hide');ham.timer=.5}
   } else if (choice==='dig') {
     burrowNow('idle')
   } else if (choice==='sand') {
@@ -1578,9 +1815,11 @@ function updateHamster(dt) {
   const L = props.cage.lengthCm
   const W = props.cage.widthCm
   const now = performance.now()
+  liftGround()
   if (props.preview) {
     hamster.position.y=bed
     poseHamster(hamster.userData.rig,'idle',dt,now,props.motion==='reduced')
+    layGround(dt)
     return
   }
   if (ham.bubbleUntil && now > ham.bubbleUntil) bubbleText.value = ''
@@ -1588,6 +1827,7 @@ function updateHamster(dt) {
     hamster.position.y = bed + Math.abs(Math.sin(now / 150)) * 0.7
     if (!hamster.userData.rigged) hamster.rotation.y += dt * 2.4
     poseHamster(hamster.userData.rig, 'hop', dt, now, props.motion === 'reduced')
+    layGround(dt)
     placeSpeech()
     return
   }
@@ -1697,8 +1937,12 @@ function updateHamster(dt) {
       ham.timer = 0.8
       setBehavior('idle')
     }
+  } else if (ham.state === 'den') {
+    updateDen(dt)
+  } else if (ham.state === 'tunnel') {
+    updateTunnel(dt)
   } else if (ham.state === 'startle') {
-    if (ham.timer <= 0) scurryAway()
+    if (ham.timer <= 0) runForCover()
   } else if (ham.state === 'cuddle') {
     if (ham.timer <= 0) {
       ham.state = 'idle'
@@ -1712,7 +1956,9 @@ function updateHamster(dt) {
       if (water) faceToward(water.xCm, water.yCm)
     }
     if (ham.state === 'eat' || ham.state === 'drink' || ham.state === 'drinkDish') pulseCareFx(ham.state === 'eat' ? 'eat' : 'drink', now)
-    if (ham.timer <= 0) {
+    if (ham.timer <= 0 && ham.state==='eat' && burrowReady() && warren.stash<18 && Math.random()<.65 && startTunnel('store')) {
+      // Off to the larder with full cheeks.
+    } else if (ham.timer <= 0) {
       const afterPet = ham.state === 'pet' && trustStage(props.trust).id === 'close' && Math.random() < 0.55
       ham.state = afterPet ? 'groom' : 'idle'
       ham.timer = afterPet ? 2.1 : 0.8
@@ -1729,15 +1975,14 @@ function updateHamster(dt) {
       hamster.position.y = bed + 0.4 + Math.abs(Math.sin(now / 120)) * 0.3
     }
   } else if (ham.state === 'walk' || ham.state === 'seek' || ham.state === 'run' || ham.state === 'flee') {
-    const speed = ham.state === 'flee' || ham.state === 'run' ? 18 : ham.state === 'seek' ? 11 : 7.5
+    const speed = ham.state === 'flee' ? 30 : ham.state === 'run' ? 18 : ham.state === 'seek' ? 11 : 7.5
     const arrived=walkToward(dt,speed)
     if (arrived || ham.timer <= 0) {
       if(!arrived){ham.goal='';ham.route=null}
       if (ham.state === 'flee') {
-        ham.state = ham.goal === 'hide' ? 'hide' : 'idle'
-        ham.timer = ham.state === 'hide' ? 2.2 : 0.8
-        if (ham.state === 'hide') hamster.position.y = beddingY()
-        setBehavior(ham.state)
+        if(ham.goal==='hide')enterDen()
+        else if(ham.goal==='burrow')enterTunnel()
+        else{ham.state='idle';ham.timer=1.2;setBehavior('startle')}
       } else if (ham.goal) finishSeek()
       else {
         ham.state = 'sniff'
@@ -1749,7 +1994,8 @@ function updateHamster(dt) {
     ham.sniff += dt
     if (ham.goal === 'hand' && ham.handOn) faceToward(ham.handX, ham.handZ)
     if (ham.timer <= 0) {
-      if (props.petMode && trustStage(props.trust).id === 'familiar') {
+      if (ham.goal==='hand' && !ham.stroking && trustStage(props.trust).id==='familiar' && Math.random()<.35 && goHome(true)) say('今天先這樣，我回窩裡囉。')
+      else if (props.petMode && trustStage(props.trust).id === 'familiar') {
         ham.state = 'pet'
         ham.timer = 1.3
         setBehavior('pet')
@@ -1765,13 +2011,14 @@ function updateHamster(dt) {
   if (hamster.userData.rigged) {
     hamster.rotation.y = lerpAngle(hamster.rotation.y, ham.yaw, 1 - Math.exp(-dt * 9.2))
     hamster.userData.rig.lookTurn = .34*Math.sin(ham.yaw-hamster.rotation.y)
-    poseHamster(hamster.userData.rig, ham.state, dt, now, props.motion === 'reduced')
+    poseHamster(hamster.userData.rig, burrowed()&&ham.pose||ham.state, dt, now, props.motion === 'reduced')
     if(hamster.userData.rig.contact && ['scratch','groom','eat'].includes(ham.state)){
       obstructed(ham.state==='eat'?'food':ham.state)
     }
   }
   if (ham.state !== 'bath' && !hamster.userData.rigged) hamster.rotation.z *= 0.85
   keepHamsterInside()
+  layGround(dt)
   spinWheels(dt)
   updateCareFx(dt)
   placeSpeech()
@@ -1850,7 +2097,7 @@ function publish(now) {
 
 function followClose(dt) {
   if (props.preview || activeView !== 'close' || userMoved || !camera || !controls || !hamster || !THREE) return
-  const desired = new THREE.Vector3(hamster.position.x, beddingY() + 3.8*hamster.scale.x, hamster.position.z + .6*hamster.scale.x)
+  const desired = new THREE.Vector3(hamster.position.x, (ham.state==='tunnel'?hamster.position.y:beddingY()) + 3.8*hamster.scale.x, hamster.position.z + .6*hamster.scale.x)
   const delta = desired.sub(controls.target)
   if (delta.lengthSq() < 0.0004) return
   delta.multiplyScalar(1-Math.exp(-9*dt))
@@ -1912,6 +2159,10 @@ function loop(now) {
       const fade=THREE.MathUtils.smoothstep(toward/dist,.44,.76)
       rails[i].material.opacity=(rails[i].userData.edgeOpacity??1)*(1-.93*fade)
     })
+  }
+  if(hamster?.userData.coat){
+    const far=camera.position.distanceTo(hamster.position)/hamster.scale.x
+    hamster.userData.coat.detail(22-far*.07)
   }
   publish(now)
   renderer?.render(scene, camera)
@@ -2056,7 +2307,7 @@ async function init() {
   // Decorative room assets need not block the first usable frame.
   if(!navigator.connection?.saveData){
     window.setTimeout(async()=>{
-      for(const id of ['duck','plant','basket']){
+      for(const id of ['duck','plant']){
         if(disposed)return
         await getModel(id)
       }

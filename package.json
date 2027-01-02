@@ -14,7 +14,7 @@
     "build": "npm run build -w client && node scripts/build-preview.mjs client/dist/actions.html",
     "start": "npm run start -w server",
     "seed": "npm run seed -w server",
-    "test": "node --test client/tests/malt.test.mjs && npm test -w shared && npm test -w server",
+    "test": "node --test client/tests/malt.test.mjs client/tests/world.test.mjs && npm test -w shared && npm test -w server",
     "photos": "node scripts/process-photos.mjs"
   },
   "devDependencies": {

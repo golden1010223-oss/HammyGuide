@@ -1,0 +1,35 @@
+/* Final layer: small layout fixes that keep the habitat in view. Colours live in tokens.css. */
+.growth-ring{flex:none}
+html[data-theme="night"] .hab-page .chip[aria-pressed="true"],
+html[data-theme="night"] .hab-page .hab-dock.supply-dock .supply-tab[aria-selected="true"]{background:#f0d3b0;color:#3d2c24;border-color:#c4844a;box-shadow:0 0 0 2px #c4844a66}
+
+/* The save button takes whatever is left of its row. */
+.hab-page .play-dock.hud-tools.edit-dock{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}
+.hab-page .play-dock.hud-tools.edit-dock>*{flex:1 1 calc(20% - 6px);min-width:78px;width:auto}
+.hab-page .play-dock.hud-tools.edit-dock>.btn-primary{flex:2 1 calc(40% - 6px)}
+
+/* Medium desktops: keep the edit bar beside the supply list, not under it. */
+@media(min-width:901px) and (max-width:1320px){
+  .hab-page.arranging:has(.supply-dock) .hud-tools.edit-dock{left:16px;right:auto;transform:none;width:min(560px,calc(100vw - 500px))}
+}
+@media(max-width:600px) and (orientation:portrait){
+  .hab-page .game-hud:not(.adopting){flex-wrap:wrap;row-gap:8px}
+  .hab-page .game-hud:not(.adopting) .icon-cluster{order:1;margin-left:auto;flex-wrap:nowrap;max-width:100%}
+  .hab-page .game-hud:not(.adopting) .hud-stack{order:2;width:100%}
+  .hab-page .pet-pill{flex:none;width:fit-content;min-height:0;padding:7px 14px 8px 8px}
+  .hab-page .pet-copy small,.hab-page .trust-line{font-size:12px}
+}
+/* Phone on its side: care buttons stand in a column beside the cage. */
+@media(orientation:landscape) and (max-height:520px){
+  .hab-page .hud-tools.care-dock{display:grid;grid-template-columns:1fr;left:8px;right:auto;top:96px;bottom:auto;width:112px;padding:5px;gap:4px;border-radius:20px;overflow:visible}
+  .hab-page .hud-tools.care-dock .btn{min-height:38px;padding:2px 6px;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .hab-page .ham-speech{bottom:72px;padding:5px 12px}
+}
+/* The sheet scrolls, so it must carry the rounded corners and the shadow itself. */
+.login-sheet{border-radius:26px;box-shadow:0 16px 44px #2a1e1640}
+.login-sheet .malt-card{box-shadow:none}
+/* The button row sits on the card itself; a second tinted layer showed as a dark box. */
+.hab-page .adopt .wizard-actions.hab-actions,
+html[data-theme="night"] .hab-page .adopt .wizard-actions.hab-actions{background:none}

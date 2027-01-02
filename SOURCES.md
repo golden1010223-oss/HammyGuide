@@ -86,6 +86,6 @@
 | 音效 | 待定（CC0 或自製） | — | 規劃中 |
 | 倉鼠 3D 模型與毛色貼圖 `client/public/models/v3/hamsters/` | HammyGuide v3 素材包 | CC0 | 使用中。三個成長階段、十張毛色與毛髮法線 |
 | 倉鼠用品 GLB `client/public/models/v3/props/` | HammyGuide v3 素材包 | CC0 | 使用中。躲避屋、跑輪、食盆、飲水、浴沙與玩具共 23 件 |
-| 房間道具 GLB（邊几、盆栽、籃子、小鴨） | Poly Haven | CC0 | 使用中。未使用 6MB 大型盆栽 |
-| 橡木與細沙 PBR、wooden_studio_09 HDRI | Poly Haven | CC0 | 使用中 |
+| 房間道具 GLB（邊几、盆栽、小鴨） | Poly Haven | CC0 | 使用中。盆栽與小鴨的貼圖已縮小，籃子已移除 |
+| 橡木與細沙 PBR | Poly Haven | CC0 | 使用中 |
 | Zen Maru Gothic | Google Fonts | SIL Open Font License | 使用中 |

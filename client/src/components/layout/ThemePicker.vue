@@ -57,7 +57,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDoc))
       <p v-if="settings.followSystem" class="theme-now">目前跟隨系統（{{ activeName }}）</p>
       <p class="theme-kicker">動態</p>
       <div class="motion-modes" role="group" aria-label="動態">
-        <button v-for="[id,name] in [['auto','自動'],['full','完整'],['lite','精簡'],['reduced','減少']]" :key="id"
+        <button v-for="[id,name] in [['full','完整'],['lite','精簡'],['reduced','減少']]" :key="id"
           type="button" :aria-pressed="settings.motion === id" @click="settings.motion=id">{{ name }}</button>
       </div>
       <p class="theme-kicker">節日</p>

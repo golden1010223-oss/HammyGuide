@@ -1281,22 +1281,27 @@ function onPetTap() {
   hamOpen.value = false
   if (petMode.value) {
     petMode.value = false
+    setView('persp')
     return
   }
   const reaction = pettingResponse(trust.value, petTitle.value)
   if (guideStep.value === 6) advanceGuide(7)
-  if(!daily.touch(reaction.stage==='wary')){petMode.value=false;return}
+  const wary = reaction.stage === 'wary'
+  // A shy hamster always answers a hand by running for cover; an annoyed one is left alone.
+  if(!daily.touch(wary)&&!wary){petMode.value=false;return}
   studio.value?.reactToPet?.(reaction.message)
-  petMode.value = reaction.stage !== 'wary'
+  petMode.value = !wary
+  // Move in for a cuddle. Stay back when it bolts, so you can see where it hides.
+  setView(wary ? 'persp' : 'close')
   cheer.value = reaction.message
   // The scene already displays the reaction.
   window.setTimeout(() => { if (cheer.value === reaction.message) cheer.value = '' }, 4200)
   if (reaction.bond > 0) bumpTrust(reaction.bond, reaction.reason)
 }
 
-function onCallTap() {
-  if(!daily.touch())return
-  studio.value?.callHamster()
+function onCallTap(shy = false) {
+  if(!daily.touch(shy===true))return
+  if(shy!==true)studio.value?.callHamster()
   pets.value += 1
   const now = Date.now()
   if (now - lastPetAt.value > 4000) {

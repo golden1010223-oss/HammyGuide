@@ -23,7 +23,9 @@ function savedFollow(saved) {
 
 export const useSettings = defineStore('settings', () => {
   const saved = readSaved()
-  const motion = ref(saved.motion || 'auto')
+  // Motion is part of this site. It stops only when the visitor asks for that here,
+  // not because Windows has its own window animations turned off.
+  const motion = ref(['full', 'lite', 'reduced'].includes(saved.motion) ? saved.motion : 'full')
   const hammy = ref(saved.hammy !== false)
   const color = ref(savedColor(saved))
   const followSystem = ref(savedFollow(saved))
@@ -32,14 +34,11 @@ export const useSettings = defineStore('settings', () => {
   const sound = ref(localStorage.getItem('hammy.sound')==='on')
   watch(sound, enabled=>localStorage.setItem('hammy.sound',enabled?'on':'off'))
   const panel = ref(false)
-  const reduced = ref(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const systemDark = ref(window.matchMedia('(prefers-color-scheme: dark)').matches)
-  const media = window.matchMedia('(prefers-reduced-motion: reduce)')
   const scheme = window.matchMedia('(prefers-color-scheme: dark)')
-  media.addEventListener?.('change', (event) => { reduced.value = event.matches })
   scheme.addEventListener?.('change', (event) => { systemDark.value = event.matches })
 
-  const effectiveMotion = computed(() => (motion.value === 'auto' ? (reduced.value ? 'reduced' : 'full') : motion.value))
+  const effectiveMotion = computed(() => motion.value)
   const effectiveColor = computed(() => (followSystem.value ? (systemDark.value ? 'night' : 'cream') : color.value))
 
   function choose(id) {

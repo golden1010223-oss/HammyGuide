@@ -958,9 +958,7 @@ html[data-theme='pink'] .tabbar { background: #f8e6ea; }
   0%, 100% { opacity: 1; }
   50% { opacity: 0.78; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .guide-ring { animation: none; }
-}
+html[data-motion='reduced'] .guide-ring { animation: none; }
 
 html[data-theme='night'] .care-sheet,
 html[data-theme='night'] .ham-sheet,

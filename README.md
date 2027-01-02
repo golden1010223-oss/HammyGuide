@@ -49,6 +49,6 @@ npm start
 | 建置圖鑑 | [模板](scripts/preview.html)、[互動](scripts/preview.js)、[建置](scripts/build-preview.mjs) |
 | GSAP | [註冊](client/src/main.js)、[相簿視差](client/src/views/AboutView.vue) |
 
-用品圖鑑跟網站一起建置、一起部署，不用另裝。36 件用品含 23 件 [GLB](client/public/models/v3/props) 與 13 件 [程式建立的木製用品](client/src/features/habitat/birch.js)。圖鑑預覽頁集中嵌入素材，首頁不用先下載這一整頁。遊戲用品與百科中的用品類別是兩份不同用途的資料。就醫頁的靜態名單也與資料庫診所筆數分開。
+用品圖鑑跟網站一起建置、一起部署，不用另裝。48 件用品含 23 件 [GLB](client/public/models/v3/props)，其餘由程式建立：[木製用品](client/src/features/habitat/birch.js) 與 [新增用品](client/src/features/habitat/crafts.js)。圖鑑預覽頁集中嵌入素材，首頁不用先下載這一整頁。遊戲用品與百科中的用品類別是兩份不同用途的資料。就醫頁的靜態名單也與資料庫診所筆數分開。
 
 素材與引用見 [SOURCES.md](SOURCES.md)。舊版企劃、設計與 AI 紀錄保留開發脈絡，部分設計參考圖片未收錄。現行功能以程式與本次驗收為準。公開檢視不代表所有照片和模型都授權再散布。

@@ -38,5 +38,5 @@ dialog.turn-notice{position:fixed;inset:0;margin:auto;border:0;border-radius:28p
 .turn-art{margin:auto;width:116px;padding:5px;border-radius:50%;background:#ffebcf}
 .turn-art g{transform-origin:52px 53px;animation:rotateDevice 2.7s cubic-bezier(.35,0,.2,1) infinite}
 @keyframes rotateDevice{0%,16%{transform:rotate(0)}60%,92%{transform:rotate(90deg)}100%{transform:rotate(90deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.turn-art g{animation:none;transform:rotate(90deg)}}
+:global(html[data-motion=reduced] .turn-art g){animation:none;transform:rotate(90deg)}
 </style>

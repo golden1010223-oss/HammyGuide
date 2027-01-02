@@ -193,8 +193,6 @@ form{padding:20px 20px 8px}
 .flip form,.greeting{backface-visibility:hidden}
 h1{animation:arrive .34s ease-out}
 @keyframes arrive{from{opacity:0;transform:translateY(5px)}}
-label{transition:translate .2s,color .2s}
-label:has(+ input:focus),label:has(+ .pass:focus-within){translate:0 -3px;color:var(--c-accent,var(--c-ink))}
 .cord{position:absolute;bottom:-18px;left:12px;width:calc(100% - 24px);height:26px;fill:none;pointer-events:none;overflow:visible}
 .cord path{stroke:#bd733f;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--fill));transition:stroke-dashoffset .24s ease,stroke .25s}
 .ready .cord path{stroke:#528463}
@@ -251,15 +249,14 @@ form .peek-malt.peek .peek-paw.right{transform:translate(0,6px) rotate(23deg)}
 form.ready .peek-malt:not(.glee){animation:hello .53s ease both}
 @keyframes hello{38%{transform:translateY(-4px) rotate(-6deg)}67%{transform:rotate(3deg)}}
 form .peek-malt.glee{animation:hello .41s ease-in-out}
-.floating{position:relative;margin-top:15px}
-.floating input{height:54px;padding-top:19px;padding-bottom:3px;transition:box-shadow .2s,border-color .2s}
-.floating label{position:absolute;top:50%;left:13px;transform:translateY(-50%);margin:0;font-size:15px;color:var(--c-muted);transform-origin:left;cursor:text;transition:transform .25s cubic-bezier(.2,.82,.23,1.16),color .2s}
-.floating input:is(:focus,:not(:placeholder-shown)) + label{transform:translateY(-104%) scale(.79);color:var(--c-ink)}
+.floating{position:relative;margin-top:13px;display:flex;flex-direction:column-reverse;gap:6px}
+.floating input{height:50px;transition:box-shadow .2s,border-color .2s}
+.floating label{margin:0 0 0 4px;font-size:15px;line-height:1.35;color:var(--c-ink)}
 .floating input:focus{box-shadow:0 0 0 5px #da955e1a}
-.floating.pass button{top:5px}
+.floating.pass button{top:auto;bottom:3px}
 .badge i{position:absolute;top:50%;left:50%;width:7px;height:12px;background:#db905c;border-radius:90% 20% 90% 20%;opacity:0;animation:seedSpray .58s .44s ease-out both}
 .badge i:nth-child(even){background:#8da780}
 @keyframes seedSpray{0%{transform:rotate(calc(var(--i)*45deg)) translateY(-40px) scale(.3);opacity:0}25%{opacity:1}100%{transform:rotate(calc(var(--i)*45deg)) translateY(-104px) scale(.18);opacity:0}}
-@media(max-height:720px){.peek-slot{height:46px;margin:0 0 3px}.peek-malt{width:60px}.floating{margin-top:10px}}
+@media(max-height:720px){.peek-slot{height:46px;margin:0 0 3px}.peek-malt{width:60px}.floating{margin-top:8px}}
 @media(max-height:560px){.peek-slot{height:38px}.peek-malt{width:48px}}
 </style>

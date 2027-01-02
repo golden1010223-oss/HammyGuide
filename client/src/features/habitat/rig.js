@@ -372,12 +372,20 @@ function poseMalt(rig,state,dt,t,reduced) {
   Body.node.rotation.z=damp(Body.node.rotation.z,motion*(rig.walk*.032*wave-.010*seated*sin(3*t))+(state==='bath'?.13*sin(16*t):0))
   Body.node.scale.y=damp(Body.node.scale.y,1+breath-(asleep?.085:0))
   Body.node.scale.x=1+breath*.45
+  if(state!==rig.lastState){rig.lastState=state;rig.since=0}
+  rig.since+=dt
+  // Two short habits between activities: a long stretch and a quick shake.
+  const reachOut=rig.reachOut=damp(rig.reachOut||0,state==='stretch'?motion*sin(pi*Math.min(1,rig.since/1.7))**2:0)
+  const shiver=state==='shake'?motion*sin(pi*Math.min(1,rig.since/.85))*sin(44*rig.since):0
+  Body.node.rotation.z+=.13*shiver
+  Body.node.rotation.x+=.1*reachOut
+  y.y-=.0022*reachOut
   const gather=rig.sit*rig.sit
   const eatingPose=rig.feeding=damp(rig.feeding||0,eat?1:0)
   Head.node.position.z=Head.pos.z-.0156*gather-.0017*eatingPose+.0020*seated-.0018*brush
   Head.node.position.y=Head.pos.y+.0019*gather+.0014*eatingPose+.0043*seated-.0006*brush
   Body.node.scale.x+=.035*gather
-  Body.node.scale.z=1-.075*gather
+  Body.node.scale.z=1-.075*gather+.07*reachOut
   // Settle the belly onto the bedding and transfer weight to the haunches.
   rig.Belly.node.position.y=rig.Belly.pos.y-.009*gather-.0085*seated**3+.0031*gather*(1-seated)
   rig.Belly.node.position.z=rig.Belly.pos.z+.0016*gather
@@ -391,8 +399,23 @@ function poseMalt(rig,state,dt,t,reduced) {
     lip.node.scale.y=1+.50*nibble
     lip.node.scale.x=1-.08*nibble
   }
+  rig.snout??=root.getObjectByName('Snout')
+  // Mouth: bites while eating, tiny lip twitches when sniffing, a slow wide yawn.
+  const yawn=rig.yawn=damp(rig.yawn||0,state==='yawn'?motion*sin(pi*Math.min(1,rig.since/2.2))**1.4:0)
+  if(rig.snout){
+    const shape=rig.snout.morphTargetInfluences
+    // At rest the lips stay a hair apart, and the nose never stops working.
+    const quiver=motion*(.5+.5*sin(t*23))*(.25+.75*Math.max(0,sin(t*.9))**3)
+    shape[0]=Math.min(1.15,.10+.72*nibble+1.1*yawn+.10*sniff*(.5+.5*sin(31*t))+.04*quiver)
+    shape[1]=Math.min(1.3,.55*quiver+sniff*(.5+.5*sin(31*t))+.5*nibble)
+    for(const [key,sign] of [['L',1],['R',-1]]){
+      const hair=rig['whiskers'+key]??=root.getObjectByName('Whiskers'+key)
+      if(hair)hair.rotation.y=sign*(.10*quiver+.16*sniff*sin(31*t)-.18*yawn)
+    }
+  }
+  Head.node.rotation.x-=.05*yawn
   rig.LowerLip.node.position.y=rig.LowerLip.pos.y-.00058*nibble
-  rig.LowerLip.node.scale.y=.062+.047*nibble
+  rig.LowerLip.node.scale.y=rig.LowerLip.scale.y+.06*nibble
   const blink=asleep?1:motion*Math.max(0,1-Math.abs((t%4.63)-.18)/.095)
   for(const eye of rig.eyes) eye.scale.y=damp(eye.scale.y,.497*(1-.96*Math.max(blink,.91*brush)))
   const reveal=rig.reveal=Math.max(0,Math.min(1,(rig.reveal||0)+(eat&&grip>.81?1:-1)*dt*10))
@@ -400,7 +423,7 @@ function poseMalt(rig,state,dt,t,reduced) {
   const size=reveal*reveal*(3-2*reveal)
   rig.snack.scale.set(.375*size,.69*size,.24*size)
   rig.snack.position.y=-.0155+nibble*.00053
-  rig.snack.position.z=.0513-.00019*nibble
+  rig.snack.position.z=.0545-.00019*nibble
   for(const sign of [-1,1]){
     const suffix=sign===1?'L':'R', ear=rig['Ear'+suffix]
     ear.node.rotation.x=damp(ear.node.rotation.x,-.26-.41*brush+.23*curious-(startled?.78:0)+motion*.17*Math.max(0,sin(t*3.3+sign+.67*sin(t*1.86)))**16)

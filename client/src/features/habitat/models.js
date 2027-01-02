@@ -1,11 +1,12 @@
 import {monthSize} from '@shared/habitat/growth.js'
 import {makeBirch} from './birch.js'
+import {isCraft,makeCraft} from './crafts.js'
 import {fillBedding} from './bedding.js'
 import { measureTrack, prepareWheel } from './wheel.js'
 /** Cute vinyl-toy habitat props. Local y = 0 is the contact point on the bedding. */
 
 import { styleForItem } from '@shared/habitat/supplies.js'
-import { assetsReady, cloneModel, ensureUv2, fitInside, groundModel, oakMaterial, sandMaterial } from './assets.js'
+import { MODEL_OF, assetsReady, cloneModel, ensureUv2, fitInside, groundModel, oakMaterial, sandMaterial } from './assets.js'
 
 export function disposeObject(root) {
   if (!root) return
@@ -93,14 +94,28 @@ function setFoodVisible(root, food) {
 }
 
 function buildV3Prop(THREE, item, style) {
-  const model = assetsReady() ? cloneModel(style.id) : null
+  const model = assetsReady() ? cloneModel(MODEL_OF[style.id]||style.id) : null
   if (!model) return null
   const group = new THREE.Group()
   // Give the mushroom doorway more clearance without enlarging its cap or footprint.
   if(style.id==='hideout-mushroom'){
     for(const name of ['stem','interior'])model.getObjectByName(name)?.scale.multiply(new THREE.Vector3(1.26,1,1.12))
   }
-  groundModel(model, style.sourceSize ? 100*style.wCm/style.sourceSize.wCm : 100)
+  // The liner shares its radius with the bark. Draw it in slightly so they never flicker.
+  if(style.id==='hideout-cork-tunnel'){
+    const liner=model.getObjectByName('wood_inner')
+    if(liner){liner.scale.set(1,.95,.95);liner.position.y+=.056*.05;liner.material.side=THREE.DoubleSide}
+  }
+  if(style.id==='wheel-peach-large'){
+    // Keep the grey and wooden parts, and turn only the mint plastic to peach.
+    model.traverse(n=>{
+      if(!n.isMesh||Array.isArray(n.material))return
+      const hsl=n.material.color.getHSL({})
+      if(hsl.s<.06||hsl.h<.2)return
+      n.material=n.material.clone();n.material.color.set(0xf0b49a);n.userData.ownedMaterial=true
+    })
+  }
+  groundModel(model, style.id==='wheel-peach-large' ? 123 : style.sourceSize ? 100*style.wCm/style.sourceSize.wCm : 100)
   if (item.type === 'wheel') {
     // Preserve older saves which scaled the whole prop.
     prepareWheel(THREE,model,(item.scale||1)===1 ? item.props?.diameterCm : 19)
@@ -131,10 +146,24 @@ function buildV3Prop(THREE, item, style) {
   return group
 }
 
+function craftProp(THREE,item,style){
+  const group=makeCraft(THREE,style)
+  if(item.type==='foodBowl'){
+    const foods=Array.isArray(item.props?.foods)?item.props.foods.slice(0,4):[item.props?.food].filter(Boolean)
+    foods.forEach((id,i)=>{
+      const bits=new THREE.Group(),n=foods.length,a=2*Math.PI*i/n,r=n===1?0:1.75,s=n===1?1.05:.62
+      addFoodBits(THREE,bits,id,2.5)
+      bits.scale.setScalar(s);bits.position.set(r*Math.cos(a),1.75-1.55*s,r*Math.sin(a))
+      group.add(bits)
+    })
+  }
+  return group
+}
+
 export function buildProp(THREE, item) {
   const style = styleForItem(item)
   if (style) {
-    const styled = style.id.startsWith('birch-') ? makeBirch(THREE,style) : buildV3Prop(THREE, item, style)
+    const styled = isCraft(style.id) ? craftProp(THREE,item,style) : style.id.startsWith('birch-') ? makeBirch(THREE,style) : buildV3Prop(THREE, item, style)
     if (styled) {
       styled.userData.uid = item.uid
       styled.userData.type = item.type
@@ -1107,8 +1136,6 @@ export function buildRoom(THREE, cage, bgId = 'cream', festive = false) {
   const fallbackPlant = plant ? null : buildPlant(THREE, { wCm: 10, dCm: 10, hCm: 14 })
   if (fallbackPlant) fallbackPlant.scale.setScalar(1.05)
   const plantProp = plant || fallbackPlant
-  const basket = assetsReady() ? cloneModel('basket') : null
-  if (basket) fitInside(basket, 22, 12, 18)
   const duck = assetsReady() ? cloneModel('duck') : null
   if (duck) {
     fitInside(duck, 8, 9, 9)
@@ -1120,11 +1147,10 @@ export function buildRoom(THREE, cage, bgId = 'cream', festive = false) {
     const box = new THREE.Box3().setFromObject(prop)
     return { w: Math.max(box.max.x - box.min.x, 8), d: Math.max(box.max.z - box.min.z, 8) }
   }
-  const basketSpan = spanOf(basket)
   const plantSpan = spanOf(plantProp)
   const duckSpan = spanOf(duck)
-  const wing = Math.max(basketSpan.w, plantSpan.w, duckSpan.w) + cageGap + edgeMargin
-  const tableWidth = Math.max(L + 2 * Math.max(basketSpan.w, plantSpan.w) + 8, cageRight - cageLeft + wing * 2)
+  const wing = Math.max(plantSpan.w, duckSpan.w) + cageGap + edgeMargin
+  const tableWidth = Math.max(L + 2 * plantSpan.w + 8, cageRight - cageLeft + wing * 2)
   const plank = woodMesh(THREE, new THREE.BoxGeometry(tableWidth, plankH, tableDepth), 0xc9965c)
   plank.position.set(cx, tableTopY - plankH / 2, cz)
   group.add(plank)
@@ -1185,7 +1211,6 @@ export function buildRoom(THREE, cage, bgId = 'cream', festive = false) {
   }
 
   seatShelf(plantProp, 1, cz + tableDepth / 2 - plantSpan.d / 2 - edgeMargin)
-  seatShelf(basket, -1, festive ? -1 : cz + tableDepth / 2 - basketSpan.d / 2 - edgeMargin)
   seatShelf(duck, 1, cz - tableDepth / 2 + duckSpan.d / 2 + edgeMargin)
 
   const sunPatch = new THREE.Mesh(
@@ -1200,7 +1225,7 @@ export function buildRoom(THREE, cage, bgId = 'cream', festive = false) {
   return group
 }
 
-export function buildTank(THREE, cage) {
+export function buildTank(THREE, cage, items = []) {
   const group = new THREE.Group()
   group.name = 'tank'
   const L = Math.max(Number(cage.lengthCm) || 10, 10)
@@ -1272,7 +1297,7 @@ export function buildTank(THREE, cage) {
   floor.name = 'cageFloor'
   group.add(floor)
 
-  if (bed>0) fillBedding(THREE,group,cage,L,W)
+  if (bed>0) fillBedding(THREE,group,cage,L,W,items)
   return group
 }
 

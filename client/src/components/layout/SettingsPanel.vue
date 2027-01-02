@@ -13,7 +13,7 @@ const settings = useSettings()
     <h2>設定</h2>
     <fieldset class="field">
       <legend>動態</legend>
-      <label v-for="item in [['auto', '跟隨系統'], ['full', '完整'], ['lite', '精簡'], ['reduced', '減少動態']]" :key="item[0]">
+      <label v-for="item in [['full', '完整'], ['lite', '精簡'], ['reduced', '減少動態']]" :key="item[0]">
         <input v-model="settings.motion" type="radio" name="motion" :value="item[0]" /> {{ item[1] }}
       </label>
       <p>目前是「{{ settings.effectiveMotion }}」。</p>

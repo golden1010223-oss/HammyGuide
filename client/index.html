@@ -14,8 +14,7 @@
     <script>
       try {
         var saved = JSON.parse(localStorage.getItem('hammyguide.settings.v1') || '{}')
-        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-        var mode = saved.motion && saved.motion !== 'auto' ? saved.motion : (reduce ? 'reduced' : 'full')
+        var mode = saved.motion && saved.motion !== 'auto' ? saved.motion : 'full'
         document.documentElement.dataset.motion = mode
         document.documentElement.dataset.hammy = saved.hammy === false ? 'off' : 'on'
         var color = saved.color

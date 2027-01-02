@@ -1,3 +1,5 @@
+import {bake} from './bake.js'
+
 // Dimensions in cm. Panels are real extrusions with through-cut windows and doors.
 export function makeBirch(T,style){
   const key=style.id.slice(6),root=new T.Group(),unit=new T.Group()
@@ -172,6 +174,7 @@ export function makeBirch(T,style){
   const box=new T.Box3().setFromObject(unit),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3())
   unit.scale.set(style.wCm/size.x,style.hCm/size.y,style.dCm/size.z)
   unit.position.set(-center.x,-box.min.y,-center.z).multiply(unit.scale)
+  bake(T,unit)
   root.userData.span={w:style.wCm,d:style.dCm,h:style.hCm}
   root.name=style.id
   return root

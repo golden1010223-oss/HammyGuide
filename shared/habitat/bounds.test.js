@@ -6,7 +6,7 @@ import {SUPPLY_STYLES,supplyById} from './supplies.js'
 const cage={lengthCm:100,widthCm:50,heightCm:50,beddingDepthCm:25}
 const model=id=>({...structuredClone(supplyById(id)),uid:id,xCm:40,yCm:20})
 it('only allows the bowls and three small toys to lift',()=>{
-  expect(SUPPLY_STYLES.filter(canLift).map(i=>i.id).sort()).toEqual(['birch-puzzle','bowl-birch-dish','bowl-ceramic-carrot','bowl-ceramic-flower','toy-chew-sticks','toy-willow-ball','water-ceramic-dish'])
+  expect(SUPPLY_STYLES.filter(canLift).map(i=>i.id).sort()).toEqual(['birch-puzzle','bowl-birch-dish','bowl-ceramic-carrot','bowl-ceramic-flower','bowl-terracotta','toy-chew-sticks','toy-willow-ball','water-ceramic-dish'])
   for(const i of SUPPLY_STYLES){
     const m=model(i.id)
     m.props.elevationCm=1

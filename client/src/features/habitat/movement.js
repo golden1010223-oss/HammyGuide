@@ -7,6 +7,8 @@ function smooth(a,b,x) {
 // Coordinates are in the animated head's own space. The wrist first swings
 // forward under the jaw, curls outside the lips, then turns toward the nose.
 // The same curve plays backwards on release, even when a gesture is interrupted.
+// Room for the longer, tapered muzzle while the hands are in front of it.
+const FACE=.0038
 export function positionArms(rig,state,dt,t,reduced) {
   const {Body,Head}=rig
   const eating=state==='eat', wash=state==='groom', scratch=state==='scratch'
@@ -53,7 +55,7 @@ export function positionArms(rig,state,dt,t,reduced) {
     // the taper of the muzzle so the tips return along the cheek.
     wrist.set(sign*(.0168-.0088*curl+.020*loop-.0016*up),
       -.036+.0062*swing+.0099*curl+.0162*up,
-      .024+.018*swing+.0090*curl+.005*up-.0195*loop+.0037*Math.sin(Math.PI*up)**2+.0014*Math.sin(Math.PI*loop)+.0012*smooth(0,.11,loop)*(1-smooth(.16,.5,up)))
+      .024+.018*swing+(.0090+FACE)*curl+.005*up-.0195*loop+.0037*Math.sin(Math.PI*up)**2+.0014*Math.sin(Math.PI*loop)+.0012*smooth(0,.11,loop)*(1-smooth(.16,.5,up)))
     arm.aim.set(sign*.01049,rig.snack.position.y-.0055,rig.snack.position.z-.0010)
     wrist.lerp(arm.aim,hold).applyMatrix4(frame)
     wrist.y=Math.max(wrist.y,.00335)
